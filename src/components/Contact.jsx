@@ -41,24 +41,31 @@ export default function Contact({ contact }) {
   return (
     <section id="contact" className="contact section">
         <div className="container">
+            <div className="section-parallax-head" data-parallax="-0.035">
+              <div className="section-header reveal" style={{marginBottom: '3rem'}}>
+                  <span className="section-eyebrow">04 / Get In Touch</span>
+                  <h2 className="section-title">Let&apos;s <span className="text-gradient">Connect</span></h2>
+                  <p className="section-subtitle">Have a role, product, or website in mind? Reach out directly or send a message.</p>
+              </div>
+            </div>
             <div className="contact-wrapper glass-card reveal">
                 <div className="contact-info">
-                    <h2>Let's build something <span className="text-gradient">amazing</span> together.</h2>
-                    <p>Currently available for freelance opportunities. If you have a project that needs some creative magic, I'd love to hear about it.</p>
+                    <h3>Let&apos;s build something <span className="text-gradient">meaningful</span> together.</h3>
+                    <p>Open to Senior UI &amp; UI/UX Development opportunities. If you have a project or role where my skills can add value, I&apos;d love to hear from you.</p>
                     
                     <div className="contact-details">
                         <div className="contact-item">
                             <i className="fas fa-envelope"></i>
                             <div>
                                 <h4>Email</h4>
-                                <p>{contact.email}</p>
+                                <p><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
                             </div>
                         </div>
                         <div className="contact-item">
                             <i className="fas fa-phone-alt"></i>
                             <div>
                                 <h4>Phone</h4>
-                                <p>{contact.phone}</p>
+                                <p><a href={`tel:${contact.phone}`}>{contact.phone}</a></p>
                             </div>
                         </div>
                         <div className="contact-item">
@@ -68,6 +75,15 @@ export default function Contact({ contact }) {
                                 <p>{contact.location}</p>
                             </div>
                         </div>
+                        {contact.linkedin && (
+                          <div className="contact-item">
+                              <i className="fab fa-linkedin-in"></i>
+                              <div>
+                                  <h4>LinkedIn</h4>
+                                  <p><a href={contact.linkedin} target="_blank" rel="noreferrer">{contact.linkedin}</a></p>
+                              </div>
+                          </div>
+                        )}
                     </div>
                 </div>
                 

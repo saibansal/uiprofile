@@ -7,15 +7,18 @@
     "token": "super_secret_secure_token_12345"
   },
   "hero": {
-    "subtitle": "Hello, I am Vishal Bansal adsasd sdafasdf a",
-    "titlePrefix": "Senior UI/UX",
-    "titleSuffix": "+ WordPress Developer",
-    "description": "Senior UI/UX Developer with 8+ years of experience creating user-focused digital solutions. Adept at building intuitive interfaces using React JS, Ionic, and WordPress.",
-    "yearsExperience": "8+",
+    "subtitle": "Hello, I am Vishal Bansal",
+    "titlePrefix": "Senior UI",
+    "titleSuffix": "& UI/UX Developer",
+    "cardTitle": "Senior UI / UX Dev",
+    "profileImage": "/images/profile.jpg",
+    "description": "Experienced Senior UI Developer with 10+ years of experience in Front-End Development, UI/UX Design, WordPress Development, and Website Designing using HTML5, CSS3, JavaScript, ReactJS, AngularJS, Ionic, and WordPress.",
+    "professionalSummary": "Experienced Senior UI Developer with 10+ years of experience in Front-End Development, UI/UX Design, WordPress Development, and Website Designing. Proficient in HTML5, CSS3, JavaScript, ReactJS, AngularJS, Ionic, and WordPress for developing responsive and interactive web applications. Skilled in UI/UX Design, WordPress Theme & Plugin Customization, E-Commerce Development, and Website Performance Optimization. Strong understanding of Responsive Web Design, Cross-Browser Compatibility, Figma, Adobe XD, and User Experience Enhancement, with the ability to deliver high-quality web solutions.",
+    "yearsExperience": "10+",
     "socials": {
-      "linkedin": "https://www.linkedin.com",
-      "github": "https://github.com",
-      "globe": "#",
+      "linkedin": "https://www.linkedin.com/in/saibansal/",
+      "github": "",
+      "globe": "",
       "twitter": "",
       "instagram": "",
       "dribbble": "",
@@ -26,34 +29,37 @@
     {
       "id": 1,
       "icon": "fas fa-layer-group",
-      "title": "UI/UX Design",
-      "description": "Creating intuitive interfaces and improving user journeys through wireframing, prototyping, user research, and usability testing.",
+      "title": "UI/UX Design & Tools",
+      "description": "Crafting user-centered web experiences with modern design systems, research, and industry-standard prototyping tools.",
       "skills": [
         "Wireframing & Prototyping",
-        "User-Centered Design",
-        "Usability Testing"
+        "User Research & Usability Testing",
+        "Information Architecture",
+        "Figma, Adobe XD & Sketch"
       ]
     },
     {
       "id": 2,
       "icon": "fas fa-code",
-      "title": "Front-End Development",
-      "description": "Writing clean, semantic, and highly performant HTML5, CSS3, and JavaScript. Specializing in modern frameworks like React JS and Ionic 4.",
+      "title": "Front-End & Frameworks",
+      "description": "Building responsive, accessible, and interactive web applications using modern JavaScript frameworks and tooling.",
       "skills": [
-        "React JS & Ionic",
-        "Responsive Web Design",
-        "Accessibility Standards"
+        "HTML5, CSS3 & JavaScript",
+        "ReactJS & AngularJS",
+        "Ionic 4 Framework",
+        "Git, Chrome DevTools & Slack"
       ]
     },
     {
       "id": 3,
       "icon": "fab fa-wordpress-simple",
-      "title": "WordPress Solutions",
-      "description": "Building scalable, manageable, and secure CMS. Experienced in custom theme development, SEO best practices, and Ecommerce integration.",
+      "title": "WordPress & Optimization",
+      "description": "Delivering scalable WordPress e-commerce and CMS solutions optimized for speed, SEO, and cross-browser compatibility.",
       "skills": [
-        "Custom Theme Dev",
-        "CMS Management",
-        "Performance Optimization"
+        "Theme Development & Plugin Customization",
+        "CMS Management & E-Commerce",
+        "Responsive & Cross-Browser Design",
+        "SEO & Performance Optimization"
       ]
     }
   ],
@@ -62,51 +68,63 @@
       {
         "id": 1,
         "title": "Senior UI/UX Developer",
-        "date": "2021 - Present",
-        "company": "Vismaad Media Tech Pvt Ltd. | Mohali",
+        "date": "April 2021 – Present",
+        "company": "Vismaad Media Tech Pvt. Ltd. | Mohali",
         "bullets": [
-          "Designed and implemented user-centered interfaces for web applications, improving usability and engagement.",
-          "Collaborated with product managers and developers to deliver responsive designs aligned with business goals.",
-          "Conducted usability testing and incorporated feedback to refine user experience.",
-          "Optimized front-end performance using HTML5, CSS3, and JavaScript."
+          "Designed and developed interactive and responsive web interfaces using HTML5, CSS3, JavaScript, ReactJS, and AngularJS.",
+          "Created user-friendly layouts using UI/UX Design, Wireframing, Prototyping, and User-Centered Design principles.",
+          "Developed reusable UI components and improved website functionality using ReactJS and JavaScript.",
+          "Worked on WordPress Theme Customization, Plugin Integration, and CMS Management.",
+          "Optimized website performance through Responsive Web Design, SEO Best Practices, and Cross-Browser Compatibility.",
+          "Utilized Figma, Adobe XD, Sketch, and Chrome DevTools for interface design and testing.",
+          "Collaborated with cross-functional teams to implement design requirements and deliver quality web solutions."
         ]
       },
       {
         "id": 2,
-        "title": "Sr UI Developer",
-        "date": "Mar 2020 - Mar 2021",
+        "title": "Senior UI Developer",
+        "date": "March 2020 – March 2021",
         "company": "Invoxico Technologies | Mohali",
         "bullets": [
-          "Developed and customized WordPress themes and plugins to meet client specifications.",
-          "Managed CMS content updates and ensured cross-browser compatibility and mobile responsiveness.",
-          "Collaborated with designers to translate UI/UX wireframes into functional WordPress sites.",
-          "Improved website traffic through SEO best practices and performance optimizations."
+          "Developed and customized WordPress Themes and Plugins.",
+          "Managed CMS content and website updates.",
+          "Implemented responsive web designs and cross-browser compatibility.",
+          "Converted UI/UX wireframes into functional web pages."
         ]
       },
       {
         "id": 3,
         "title": "Front-End Developer",
-        "date": "Jun 2018 - Aug 2018",
-        "company": "Lumino guru Technologies | Mohali",
+        "date": "June 2018 – August 2018",
+        "company": "Lumino Guru Technologies | Mohali",
         "bullets": [
-          "Implemented responsive web designs using HTML5, CSS3, and JavaScript frameworks.",
-          "Worked closely with UX designers to ensure design feasibility and technical implementation.",
-          "Enhanced website accessibility and compliance with WCAG standards."
+          "Developed responsive websites using HTML5, CSS3, and JavaScript.",
+          "Implemented front-end layouts based on design requirements.",
+          "Improved website accessibility and navigation.",
+          "Collaborated with UI/UX designers on website development."
         ]
       },
       {
         "id": 4,
-        "title": "Sr Web Designer",
-        "date": "Nov 2016 - Jun 2018",
-        "company": "Xtraxor Technologies | Mohali, India",
-        "bullets": []
+        "title": "Senior Web Designer",
+        "date": "November 2016 – June 2018",
+        "company": "Xtraxor Technologies | Mohali",
+        "bullets": [
+          "Designed attractive and user-friendly website layouts using HTML, CSS, and JavaScript.",
+          "Created responsive website interfaces following UI/UX Design Principles.",
+          "Worked on Website Designing, Page Layouts, and Visual Enhancements.",
+          "Implemented Cross-Browser Compatibility and Mobile-Friendly Designs.",
+          "Used Adobe XD, Sketch, and Front-End Technologies for design implementation.",
+          "Improved website Navigation, Accessibility, and Overall User Experience."
+        ]
       }
     ],
     "education": [
       {
         "id": 1,
-        "title": "Bachelor's Degree, Arts",
-        "school": "EIILM University"
+        "title": "Bachelor of Arts (BA)",
+        "school": "EIILM University",
+        "year": "2011"
       }
     ],
     "certifications": [
@@ -121,48 +139,170 @@
         "title": "District Service Coordinator",
         "organization": "Sri Sathya Sai Sewa Organisation, Sirhind",
         "bullets": [
-          "Distribute milk daily to hospital patients",
-          "Organize and lead bi-monthly food donation drives",
-          "Actively participate in weekly Vedam chanting"
+          "Participated in community service and food donation drives.",
+          "Organized food distribution activities for underprivileged individuals.",
+          "Supported hospital patients through daily milk distribution."
         ]
       }
-    ]
+    ],
+    "declaration": "I hereby declare that the information provided above is true and correct to the best of my knowledge and belief."
   },
   "projects": [
     {
       "id": 1,
-      "title": "Ecommerce Portal, Mak Furniture",
+      "title": "Mak Furniture – E-Commerce Portal",
+      "duration": "January 2025 – Present",
       "tags": [
         "WordPress",
-        "Responsive Design"
+        "HTML5",
+        "CSS3",
+        "JavaScript",
+        "Responsive Web Design",
+        "UI/UX Design"
       ],
-      "description": "Designed and developed a fully custom WordPress theme tailored to client branding. Optimized site speed and accessibility.",
-      "image": "https://via.placeholder.com/600x400?text=Mak+Furniture"
+      "description": "Developed a customized WordPress E-Commerce Website with responsive layouts, user-friendly navigation, and improved UI/UX.",
+      "responsibilities": [
+        "Developed responsive web pages using HTML5, CSS3, and JavaScript.",
+        "Customized WordPress Themes and Plugins.",
+        "Improved website UI/UX and Navigation.",
+        "Ensured Cross-Browser Compatibility and Mobile Responsiveness.",
+        "Optimized website Performance and Loading Speed."
+      ],
+      "url": "https://makfurniture.com.au/",
+      "image": ""
     },
     {
       "id": 2,
-      "title": "WordPress E Commerce Portal, Matsya Luxury",
+      "title": "Matsya Luxury – E-Commerce Portal",
+      "duration": "January 2023 – December 2024",
       "tags": [
-        "UI/UX Redesign",
-        "E-commerce"
+        "WordPress",
+        "HTML5",
+        "CSS3",
+        "JavaScript",
+        "UI/UX Design",
+        "Responsive Web Design"
       ],
-      "description": "Led the UI/UX redesign to improve navigation and checkout flow. Achieved a reduction in bounce rate and enhanced conversion rates.",
-      "image": "https://via.placeholder.com/600x400?text=Matsya+Luxury"
+      "description": "Worked on an E-Commerce Website Redesign to enhance user experience, website navigation, and checkout functionality.",
+      "responsibilities": [
+        "Redesigned website UI/UX and Layouts.",
+        "Developed responsive UI Components.",
+        "Improved Product Navigation and Checkout Flow.",
+        "Implemented UI/UX Enhancements.",
+        "Ensured Cross-Browser Compatibility and Mobile Responsiveness."
+      ],
+      "url": "https://matsyaluxury.in/",
+      "image": ""
     },
     {
       "id": 3,
-      "title": "Sikhville",
+      "title": "Sikhville – Website Development",
+      "duration": "January 2021 – December 2022",
       "tags": [
-        "HTML/CSS",
-        "React JS"
+        "HTML5",
+        "CSS3",
+        "JavaScript",
+        "ReactJS",
+        "Responsive Web Design"
       ],
-      "description": "Hands-on experience with HTML, CSS, JavaScript, and React JS, including the design and implementation of reusable UI components.",
-      "image": "https://via.placeholder.com/600x400?text=Sikhville"
+      "description": "Developed interactive and responsive website interfaces using modern front-end technologies, focusing on reusable components and user-friendly layouts.",
+      "responsibilities": [
+        "Developed responsive interfaces using HTML5, CSS3, and JavaScript.",
+        "Created reusable UI components using ReactJS.",
+        "Implemented interactive website elements.",
+        "Improved Website Responsiveness and User Experience.",
+        "Worked on front-end functionality and UI Enhancements."
+      ],
+      "url": "https://sikhville.org/",
+      "image": ""
+    },
+    {
+      "id": 4,
+      "title": "Sofas and Sleep",
+      "tags": [
+        "Twitter Bootstrap",
+        "Responsive Design",
+        "Latest"
+      ],
+      "description": "Responsive e-commerce web interface built with Twitter Bootstrap, HTML5, CSS3, and jQuery.",
+      "url": "https://www.sofasandsleep.com",
+      "image": ""
     }
   ],
+  "projectLinks": {
+    "bootstrap": [
+      { "title": "sofasandsleep.com", "url": "https://www.sofasandsleep.com", "latest": true },
+      { "title": "akdoi.org", "url": "http://www.akdoi.org", "latest": false },
+      { "title": "ubucase.com", "url": "http://ubucase.com", "latest": false },
+      { "title": "aeccglobal.com", "url": "http://aeccglobal.com", "latest": false },
+      { "title": "ghost.creativepunditsdev.com/electric-curtain/", "url": "http://ghost.creativepunditsdev.com/electric-curtain/", "latest": false },
+      { "title": "tomafo.com", "url": "http://tomafo.com", "latest": false },
+      { "title": "pattmarketsandtechnologies.com", "url": "http://pattmarketsandtechnologies.com/", "latest": false },
+      { "title": "ghost.creativepunditsdev.com/tmt-html", "url": "http://ghost.creativepunditsdev.com/tmt-html", "latest": false },
+      { "title": "makeyourdreamsareality.com/about-us/", "url": "http://makeyourdreamsareality.com/about-us/", "latest": false },
+      { "title": "ldhotels.creativepunditsdev.com/rossmorehotel/", "url": "http://ldhotels.creativepunditsdev.com/rossmorehotel/", "latest": false },
+      { "title": "grid.creativepunditsdev.com/creative/index.php/", "url": "http://grid.creativepunditsdev.com/creative/index.php/", "latest": false },
+      { "title": "cabasacarnivalarts.com", "url": "http://www.cabasacarnivalarts.com/", "latest": false },
+      { "title": "directwatts.com", "url": "http://directwatts.com/", "latest": false },
+      { "title": "elfinservices.com", "url": "http://www.elfinservices.com/", "latest": false },
+      { "title": "hotelwards.com", "url": "https://www.hotelwards.com/", "latest": false },
+      { "title": "londonmedicalpractice.com", "url": "http://londonmedicalpractice.com/", "latest": false },
+      { "title": "safetyplus.in", "url": "http://safetyplus.in", "latest": false },
+      { "title": "travarity.com", "url": "http://www.travarity.com/", "latest": false }
+    ],
+    "html": [
+      { "title": "imarketing.frontwebsolution.com", "url": "http://imarketing.frontwebsolution.com" },
+      { "title": "action-fitness", "url": "http://frontwebsolution.com/clients/action-fitness/" },
+      { "title": "baby-sitters", "url": "http://frontwebsolution.com/clients/baby-sitters" },
+      { "title": "bio-start", "url": "http://frontwebsolution.com/clients/bio-start" },
+      { "title": "boat-house", "url": "http://frontwebsolution.com/clients/boat-house" },
+      { "title": "bolt-adventure", "url": "http://frontwebsolution.com/clients/bolt-adventure" },
+      { "title": "cal-vesterdevis", "url": "http://frontwebsolution.com/clients/cal-vesterdevis" },
+      { "title": "cancer-4-live", "url": "http://frontwebsolution.com/clients/cancer-4-live" },
+      { "title": "city-café", "url": "http://frontwebsolution.com/clients/city-caf%C3%A9" },
+      { "title": "decibel-dynamics", "url": "http://frontwebsolution.com/clients/decibel-dynamics" },
+      { "title": "driving-cancelation", "url": "http://frontwebsolution.com/clients/driving-cancelation" },
+      { "title": "english-euthopia", "url": "http://frontwebsolution.com/clients/english-euthopia" },
+      { "title": "geno-fab", "url": "http://frontwebsolution.com/clients/geno-fab" },
+      { "title": "gina-james-coaching", "url": "http://frontwebsolution.com/clients/gina-james-coaching" },
+      { "title": "hily-bily", "url": "http://frontwebsolution.com/clients/hily-bily" },
+      { "title": "hitch", "url": "http://frontwebsolution.com/clients/hitch" },
+      { "title": "holland-boutique", "url": "http://frontwebsolution.com/clients/holland-boutique" },
+      { "title": "hosted-numbers", "url": "http://frontwebsolution.com/clients/hosted-numbers" },
+      { "title": "kalang-river-consulting", "url": "http://frontwebsolution.com/clients/kalang-river-consulting" },
+      { "title": "kvam-carft", "url": "http://frontwebsolution.com/clients/kvam-carft" },
+      { "title": "kwality-weigh", "url": "http://frontwebsolution.com/clients/kwality-weigh" },
+      { "title": "lary-conn", "url": "http://frontwebsolution.com/clients/lary-conn" },
+      { "title": "like-my-case", "url": "http://frontwebsolution.com/clients/like-my-case" },
+      { "title": "motor-canada", "url": "http://frontwebsolution.com/clients/motor-canada" },
+      { "title": "my-art-lives", "url": "http://frontwebsolution.com/clients/my-art-lives" },
+      { "title": "my-weekly-promo", "url": "http://frontwebsolution.com/clients/my-weekly-promo" },
+      { "title": "naren", "url": "http://frontwebsolution.com/clients/naren" },
+      { "title": "penny-earned", "url": "http://frontwebsolution.com/clients/penny-earned" },
+      { "title": "push-away", "url": "http://frontwebsolution.com/clients/push-away" },
+      { "title": "qlixi", "url": "http://frontwebsolution.com/clients/qlixi" },
+      { "title": "sai-sach-khoj", "url": "http://frontwebsolution.com/clients/sai-sach-khoj" },
+      { "title": "school-web", "url": "http://frontwebsolution.com/clients/school-web" },
+      { "title": "teachmate", "url": "http://frontwebsolution.com/clients/teachmate" },
+      { "title": "the-tyre-guys", "url": "http://frontwebsolution.com/clients/the-tyre-guys" },
+      { "title": "trustyn", "url": "http://frontwebsolution.com/clients/trustyn" },
+      { "title": "venn", "url": "http://frontwebsolution.com/clients/venn" },
+      { "title": "vocem", "url": "http://frontwebsolution.com/clients/vocem" },
+      { "title": "welcu", "url": "http://frontwebsolution.com/clients/welcu" },
+      { "title": "michael-losier", "url": "http://www.frontwebsolution.com/clients/michael-losier" },
+      { "title": "bein-gavra", "url": "http://www.frontwebsolution.com/clients/bein-gavra" },
+      { "title": "saksfifthavenue", "url": "http://www.frontwebsolution.com/clients/saksfifthavenue" },
+      { "title": "netaporter", "url": "http://www.frontwebsolution.com/clients/netaporter" },
+      { "title": "cabware/list-of-vehicle.html", "url": "http://www.frontwebsolution.com/clients/cabware/list-of-vehicle.html" },
+      { "title": "etech", "url": "http://www.frontwebsolution.com/clients/etech" },
+      { "title": "igenius", "url": "http://www.frontwebsolution.com/clients/igenius" },
+      { "title": "redcompass", "url": "http://www.frontwebsolution.com/clients/redcompass" }
+    ]
+  },
   "contact": {
     "email": "saibansal87@gmail.com",
     "phone": "9781045376",
-    "location": "Sirhind, Punjab (Remote/Relocate)"
+    "location": "Mohali, Punjab",
+    "linkedin": "https://www.linkedin.com/in/saibansal/"
   }
 }

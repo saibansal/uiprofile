@@ -9,7 +9,7 @@ export default function AdminPanel() {
   const [uploading, setUploading] = useState(false);
   
   // New Project Form State
-  const [newProject, setNewProject] = useState({ title: '', tags: '', description: '' });
+  const [newProject, setNewProject] = useState({ title: '', tags: '', description: '', url: '' });
   const [editingProjectId, setEditingProjectId] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const fileInputRef = useRef(null);
@@ -93,6 +93,7 @@ export default function AdminPanel() {
               title: newProject.title,
               tags: newProject.tags.split(',').map(t => t.trim()),
               description: newProject.description,
+              url: newProject.url || '',
               image: imageUrl || p.image // Keep old if no new file
             };
           }
@@ -107,13 +108,14 @@ export default function AdminPanel() {
         title: newProject.title,
         tags: newProject.tags.split(',').map(t => t.trim()),
         description: newProject.description,
+        url: newProject.url || '',
         image: imageUrl
       };
       setData(prev => ({ ...prev, projects: [...prev.projects, projectToAdd] }));
     }
 
     // Reset form
-    setNewProject({ title: '', tags: '', description: '' });
+    setNewProject({ title: '', tags: '', description: '', url: '' });
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -122,14 +124,15 @@ export default function AdminPanel() {
     setNewProject({
       title: p.title,
       tags: p.tags ? p.tags.join(', ') : '',
-      description: p.description
+      description: p.description,
+      url: p.url || ''
     });
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const handleCancelEdit = () => {
     setEditingProjectId(null);
-    setNewProject({ title: '', tags: '', description: '' });
+    setNewProject({ title: '', tags: '', description: '', url: '' });
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -221,6 +224,7 @@ export default function AdminPanel() {
             <form onSubmit={handleAddProject} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <input required style={inputStyle} value={newProject.title} onChange={e => setNewProject({...newProject, title: e.target.value})} placeholder="Project Title" />
               <input required style={inputStyle} value={newProject.tags} onChange={e => setNewProject({...newProject, tags: e.target.value})} placeholder="Tags (comma separated)" />
+              <input style={inputStyle} value={newProject.url} onChange={e => setNewProject({...newProject, url: e.target.value})} placeholder="Project URL (https://...)" />
               <textarea required style={inputStyle} rows="3" value={newProject.description} onChange={e => setNewProject({...newProject, description: e.target.value})} placeholder="Description" />
               <label style={{fontSize: '14px', fontWeight: 'bold'}}>Thumbnail Image: {editingProjectId && '(Leave blank to keep current)'}</label>
               <input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileChange} style={{marginBottom: '10px', padding: '5px'}} />
@@ -241,7 +245,13 @@ export default function AdminPanel() {
           <ul style={{ listStyle: 'none', padding: 0 }}>
             {data.projects.map(p => (
               <li key={p.id} style={{ background: '#fff', padding: '15px', marginBottom: '15px', borderRadius: '8px', display: 'flex', gap: '15px', alignItems: 'center', border: '1px solid #ddd' }}>
-                <img src={p.image} alt="thumbnail" style={{ width: '120px', height: '80px', objectFit: 'cover', borderRadius: '4px', background: '#ccc' }} />
+                <div style={{ width: '120px', height: '80px', borderRadius: '4px', background: '#eef2ff', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                  {p.image ? (
+                    <img src={p.image} alt="thumbnail" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    <span style={{ fontSize: '11px', color: '#4f46e5', fontWeight: 'bold', textAlign: 'center', padding: '4px' }}>No Image</span>
+                  )}
+                </div>
                 <div style={{ flex: 1 }}>
                   <h4 style={{ margin: '0 0 5px 0', fontSize: '18px' }}>{p.title}</h4>
                   <p style={{ margin: '0 0 5px 0', fontSize: '13px', color: '#666' }}>{p.tags?.join(', ')}</p>

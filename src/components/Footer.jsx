@@ -12,12 +12,15 @@ export default function Footer({ settings, socials }) {
   return (
     <footer>
         <div className="container footer-container">
-            <div className="footer-logo" dangerouslySetInnerHTML={{__html: settings.logoName.replace('.', '<span>.</span>')}}></div>
-            <p>&copy; 2026 Designed & Developed by Vishal Bansal <i className="fas fa-heart text-gradient"></i></p>
+            <div className="footer-brand">
+                <div className="footer-logo" dangerouslySetInnerHTML={{__html: settings.logoName.replace('.', '<span>.</span>')}}></div>
+                <span className="footer-tagline">Senior UI &amp; UI/UX Developer · Mohali, Punjab</span>
+            </div>
+            <p className="footer-copy">&copy; 2026 Vishal Bansal. Crafted with precision.</p>
             <div className="social-links">
-                {Object.entries(socials).map(([key, url]) => {
+                {Object.entries(socials || {}).map(([key, url]) => {
                     if (url) {
-                        return <a key={key} href={url} target="_blank" rel="noreferrer"><i className={iconMap[key] || 'fas fa-link'}></i></a>;
+                        return <a key={key} href={url} target="_blank" rel="noreferrer" aria-label={key}><i className={iconMap[key] || 'fas fa-link'}></i></a>;
                     }
                     return null;
                 })}

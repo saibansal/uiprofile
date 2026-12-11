@@ -13,10 +13,8 @@ import Background from '../components/Background';
 
 export default function Home() {
   const [data, setData] = useState(null);
-  
-  // This hook needs to re-run after data loads, so we call it conditionally inside or adjust it.
-  // We'll just call it and it will observe elements once they render.
-  useScrollReveal();
+
+  useScrollReveal(data);
 
   useEffect(() => {
     fetch('/api/portfolio')
@@ -28,12 +26,13 @@ export default function Home() {
 
   return (
     <>
+      <div className="scroll-progress-bar" aria-hidden="true"></div>
       <Background />
       <Navbar settings={data.settings} />
       <Hero hero={data.hero} />
       <Expertise expertise={data.expertise} />
-      <Experience experience={data.experience} />
-      <Work projects={data.projects} />
+      <Experience experience={data.experience} hero={data.hero} />
+      <Work projects={data.projects} projectLinks={data.projectLinks} />
       <Contact contact={data.contact} />
       <Footer settings={data.settings} socials={data.hero.socials} />
     </>
