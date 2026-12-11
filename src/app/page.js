@@ -28,7 +28,7 @@ export default function Home() {
     <>
       <div className="scroll-progress-bar" aria-hidden="true"></div>
       <Background />
-      <Navbar settings={data.settings} />
+      <Navbar settings={data.settings} resumeUrl={data.hero.resumeUrl} />
       <Hero hero={data.hero} />
       <Expertise expertise={data.expertise} />
       <Experience experience={data.experience} hero={data.hero} />

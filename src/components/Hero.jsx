@@ -32,6 +32,13 @@ export default function Hero({ hero }) {
                         <a href="#work" className="btn btn-primary">
                           View Projects <i className="fas fa-arrow-right"></i>
                         </a>
+                        <a
+                          href={hero.resumeUrl || '/Vishal_Bansal_Resume.pdf'}
+                          download="Vishal_Bansal_Resume.pdf"
+                          className="btn btn-resume"
+                        >
+                          <i className="fas fa-download"></i> Download Resume
+                        </a>
                         <a href="#contact" className="btn btn-outline">
                           Contact Me
                         </a>

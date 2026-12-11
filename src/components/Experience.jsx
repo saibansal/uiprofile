@@ -18,7 +18,16 @@ export default function Experience({ experience, hero }) {
 
             {hero?.professionalSummary && (
               <div className="objective-banner glass-card reveal">
-                  <h3><i className="fas fa-user-check text-gradient"></i> Professional Summary</h3>
+                  <div className="objective-banner-head">
+                    <h3><i className="fas fa-user-check text-gradient"></i> Professional Summary</h3>
+                    <a
+                      href={hero.resumeUrl || '/Vishal_Bansal_Resume.pdf'}
+                      download="Vishal_Bansal_Resume.pdf"
+                      className="btn-compact"
+                    >
+                      <i className="fas fa-file-pdf"></i> Download Resume
+                    </a>
+                  </div>
                   <p>{hero.professionalSummary}</p>
               </div>
             )}

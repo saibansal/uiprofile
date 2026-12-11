@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 
-export default function Navbar({ settings }) {
+export default function Navbar({ settings, resumeUrl }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -26,6 +26,16 @@ export default function Navbar({ settings }) {
                     <li><a href="#expertise" onClick={closeMenu}>Expertise</a></li>
                     <li><a href="#experience" onClick={closeMenu}>Experience</a></li>
                     <li><a href="#work" onClick={closeMenu}>Projects</a></li>
+                    <li>
+                      <a
+                        href={resumeUrl || '/Vishal_Bansal_Resume.pdf'}
+                        download="Vishal_Bansal_Resume.pdf"
+                        className="nav-resume-link"
+                        onClick={closeMenu}
+                      >
+                        <i className="fas fa-download"></i> Resume
+                      </a>
+                    </li>
                     <li><a href="#contact" className="btn btn-nav-cta" onClick={closeMenu}>Let&apos;s Talk <i className="fas fa-arrow-right"></i></a></li>
                 </ul>
                 <button
