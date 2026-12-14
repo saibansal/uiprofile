@@ -3,8 +3,21 @@ import { useState, useMemo } from 'react';
 
 export default function Work({ projects = [], projectLinks }) {
   const [viewMode, setViewMode] = useState('list'); // 'list' by default, or 'grid'
+  const [featuredQuery, setFeaturedQuery] = useState('');
+  const [previewProject, setPreviewProject] = useState(null);
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredProjects = useMemo(() => {
+    const q = featuredQuery.trim().toLowerCase();
+    if (!q) return projects;
+    return projects.filter(p =>
+      (p.title || '').toLowerCase().includes(q) ||
+      (p.description || '').toLowerCase().includes(q) ||
+      (p.url || '').toLowerCase().includes(q) ||
+      (p.tags || []).some(t => t.toLowerCase().includes(q))
+    );
+  }, [projects, featuredQuery]);
 
   const bootstrapLinks = useMemo(
     () => (projectLinks?.bootstrap || []).map(item => ({ ...item, category: 'bootstrap', categoryLabel: 'Bootstrap' })),
@@ -41,7 +54,17 @@ export default function Work({ projects = [], projectLinks }) {
             </div>
 
             <div className="featured-toolbar reveal">
-                <span className="featured-count">{projects.length} Featured Projects</span>
+                <div className="featured-toolbar-left">
+                  <span className="featured-count">{filteredProjects.length} of {projects.length} Projects</span>
+                  <input
+                    type="text"
+                    className="directory-search featured-search"
+                    placeholder="Filter featured projects..."
+                    value={featuredQuery}
+                    onChange={(e) => setFeaturedQuery(e.target.value)}
+                    aria-label="Filter featured projects"
+                  />
+                </div>
                 <div className="view-toggle" role="group" aria-label="Featured projects layout">
                     <button
                       type="button"
@@ -62,14 +85,21 @@ export default function Work({ projects = [], projectLinks }) {
                 </div>
             </div>
 
-            {projects.length > 0 ? (
+            {filteredProjects.length > 0 ? (
               viewMode === 'list' ? (
                 <div className="projects-list-compact">
-                    {projects.map(project => (
+                    {filteredProjects.map(project => (
                       <div key={project.id} className="project-row-compact glass-card">
-                          <div className="project-thumb-compact">
+                          <div
+                            className={`project-thumb-compact ${project.image ? 'is-clickable' : ''}`}
+                            onClick={() => project.image && setPreviewProject(project)}
+                            title={project.image ? 'Click to preview screenshot' : undefined}
+                          >
                               {project.image ? (
-                                <img src={project.image} alt={project.title} />
+                                <>
+                                  <img src={project.image} alt={project.title} loading="lazy" />
+                                  <span className="thumb-zoom-hint"><i className="fas fa-expand-alt"></i></span>
+                                </>
                               ) : (
                                 <div className="project-thumb-icon">
                                   <i className="fas fa-laptop-code"></i>
@@ -116,11 +146,15 @@ export default function Work({ projects = [], projectLinks }) {
                 </div>
               ) : (
                 <div className="projects-grid-compact">
-                    {projects.map(project => (
+                    {filteredProjects.map(project => (
                       <div key={project.id} className="project-card-compact glass-card">
-                          <div className="project-img-compact">
+                          <div
+                            className={`project-img-compact ${project.image ? 'is-clickable' : ''}`}
+                            onClick={() => project.image && setPreviewProject(project)}
+                            title={project.image ? 'Click to preview screenshot' : undefined}
+                          >
                               {project.image ? (
-                                <img src={project.image} alt={project.title} />
+                                <img src={project.image} alt={project.title} loading="lazy" />
                               ) : (
                                 <div className="project-placeholder-compact">
                                   <i className="fas fa-laptop-code"></i>
@@ -134,6 +168,7 @@ export default function Work({ projects = [], projectLinks }) {
                                   rel="noreferrer"
                                   className="project-grid-link"
                                   title="Open project"
+                                  onClick={(e) => e.stopPropagation()}
                                 >
                                   <i className="fas fa-external-link-alt"></i>
                                 </a>
@@ -175,7 +210,9 @@ export default function Work({ projects = [], projectLinks }) {
                 </div>
               )
             ) : (
-              <p>No featured projects available.</p>
+              <p style={{color: 'var(--text-secondary)', textAlign: 'center', padding: '2rem 0'}}>
+                No matching featured projects found.
+              </p>
             )}
 
             {allLinks.length > 0 && (
@@ -246,6 +283,42 @@ export default function Work({ projects = [], projectLinks }) {
               </div>
             )}
         </div>
+
+        {previewProject && (
+          <div className="project-modal-backdrop" onClick={() => setPreviewProject(null)}>
+              <div className="project-modal-card" onClick={(e) => e.stopPropagation()}>
+                  <div className="project-modal-header">
+                      <div>
+                          <h4>{previewProject.title}</h4>
+                          {previewProject.url && <p>{previewProject.url}</p>}
+                      </div>
+                      <button
+                        type="button"
+                        className="project-modal-close"
+                        onClick={() => setPreviewProject(null)}
+                        aria-label="Close preview"
+                      >
+                        <i className="fas fa-times"></i>
+                      </button>
+                  </div>
+                  <div className="project-modal-body">
+                      <img src={previewProject.image} alt={previewProject.title} />
+                  </div>
+                  {previewProject.url && (
+                    <div className="project-modal-footer">
+                        <a
+                          href={previewProject.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn btn-primary"
+                        >
+                          Visit Live Site <i className="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                  )}
+              </div>
+          </div>
+        )}
     </section>
   );
 }

@@ -1,46 +1,237 @@
 import { NextResponse } from 'next/server';
+import nodemailer from 'nodemailer';
 import fs from 'fs';
 import path from 'path';
 
-export async function POST(request) {
+const RECIPIENT_EMAIL = process.env.CONTACT_TO_EMAIL || 'saibansal87@gmail.com';
+
+function escapeHtml(value = '') {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function buildEmailText({ name, email, phone, subject, message, submittedAt }) {
+  return [
+    'New Portfolio Contact Inquiry',
+    '==============================',
+    `Name: ${name}`,
+    `Email: ${email}`,
+    `Phone: ${phone || 'Not provided'}`,
+    `Subject: ${subject || 'Portfolio Inquiry'}`,
+    `Submitted At: ${submittedAt}`,
+    '',
+    'Message:',
+    message,
+  ].join('\n');
+}
+
+function buildEmailHtml({ name, email, phone, subject, message, submittedAt }) {
+  return `
+    <div style="font-family: Arial, Helvetica, sans-serif; color: #18181b; max-width: 600px; margin: 0 auto; border: 1px solid #e4e4e7; border-radius: 12px; overflow: hidden;">
+      <div style="background: linear-gradient(135deg, #4f46e5, #0ea5e9); color: #ffffff; padding: 20px 24px;">
+        <h2 style="margin: 0; font-size: 18px;">New Portfolio Contact Inquiry</h2>
+        <p style="margin: 4px 0 0; font-size: 13px; opacity: 0.9;">Sent from your portfolio contact form</p>
+      </div>
+      <div style="padding: 22px 24px; background: #ffffff;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+          <tr>
+            <td style="padding: 8px 0; color: #52525b; width: 110px;"><strong>Name:</strong></td>
+            <td style="padding: 8px 0; color: #09090b;">${escapeHtml(name)}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #52525b;"><strong>Email:</strong></td>
+            <td style="padding: 8px 0;"><a href="mailto:${escapeHtml(email)}" style="color: #4f46e5;">${escapeHtml(email)}</a></td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #52525b;"><strong>Phone:</strong></td>
+            <td style="padding: 8px 0; color: #09090b;">${escapeHtml(phone || 'Not provided')}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #52525b;"><strong>Subject:</strong></td>
+            <td style="padding: 8px 0; color: #09090b;">${escapeHtml(subject || 'Portfolio Inquiry')}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #52525b;"><strong>Submitted:</strong></td>
+            <td style="padding: 8px 0; color: #71717a; font-size: 12px;">${escapeHtml(submittedAt)}</td>
+          </tr>
+        </table>
+        <div style="margin-top: 16px; padding: 14px 16px; background: #f4f4f5; border-radius: 8px;">
+          <div style="font-size: 12px; font-weight: bold; color: #52525b; text-transform: uppercase; margin-bottom: 6px;">Message</div>
+          <div style="white-space: pre-wrap; font-size: 14px; line-height: 1.55; color: #09090b;">${escapeHtml(message)}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function saveLocalBackup(entry) {
+  if (process.env.VERCEL) return;
   try {
-    const data = await request.json();
-    
-    // Validate data
-    if (!data.name || !data.email || !data.message) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
-    }
-
-    const newEntry = {
-      id: Date.now().toString(),
-      name: data.name,
-      email: data.email,
-      message: data.message,
-      createdAt: new Date().toISOString()
-    };
-
     const dbPath = path.join(process.cwd(), 'messages.json');
     let messages = [];
-
-    // Read existing messages if the file exists
     if (fs.existsSync(dbPath)) {
       const fileData = fs.readFileSync(dbPath, 'utf8');
       try {
         messages = JSON.parse(fileData);
-      } catch (e) {
+      } catch {
         messages = [];
       }
     }
-
-    // Add new message
-    messages.push(newEntry);
-
-    // Write back to file
+    messages.push(entry);
     fs.writeFileSync(dbPath, JSON.stringify(messages, null, 2));
+  } catch (err) {
+    console.warn('Local message backup skipped:', err.message);
+  }
+}
 
-    return NextResponse.json({ success: true, message: 'Message saved successfully' });
+export async function POST(request) {
+  try {
+    const body = await request.json();
+
+    // Honeypot anti-spam check
+    if (body._gotcha) {
+      return NextResponse.json({ success: true });
+    }
+
+    const name = String(body.name || '').trim();
+    const email = String(body.email || '').trim();
+    const phone = String(body.phone || '').trim();
+    const subject = String(body.subject || '').trim();
+    const message = String(body.message || '').trim();
+
+    if (!name || !email || !message) {
+      return NextResponse.json(
+        { error: 'Please fill in your name, email, and message.' },
+        { status: 400 }
+      );
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json(
+        { error: 'Please enter a valid email address.' },
+        { status: 400 }
+      );
+    }
+
+    const submittedAt = new Date().toISOString();
+    const emailSubject = subject
+      ? `[Portfolio] ${subject} — ${name}`
+      : `[Portfolio] New Inquiry from ${name}`;
+
+    const payload = { name, email, phone, subject, message, submittedAt };
+    saveLocalBackup({ id: Date.now().toString(), ...payload });
+
+    // 1) Resend API (if configured)
+    if (process.env.RESEND_API_KEY) {
+      const resendRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: process.env.RESEND_FROM_EMAIL || 'Portfolio Contact <onboarding@resend.dev>',
+          to: [RECIPIENT_EMAIL],
+          reply_to: email,
+          subject: emailSubject,
+          html: buildEmailHtml(payload),
+          text: buildEmailText(payload),
+        }),
+      });
+
+      if (!resendRes.ok) {
+        const errText = await resendRes.text();
+        console.error('Resend API failed:', errText);
+        return NextResponse.json(
+          { error: 'Email service failed to deliver message.' },
+          { status: 502 }
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        provider: 'resend',
+        message: 'Message sent successfully.',
+      });
+    }
+
+    // 2) Gmail / SMTP via Nodemailer (if SMTP_PASS or GMAIL_APP_PASSWORD is set)
+    const smtpPass = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD;
+    if (smtpPass) {
+      const smtpUser = process.env.SMTP_USER || RECIPIENT_EMAIL;
+      const transporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST || 'smtp.gmail.com',
+        port: Number(process.env.SMTP_PORT || 465),
+        secure: process.env.SMTP_PORT ? Number(process.env.SMTP_PORT) === 465 : true,
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+      });
+
+      await transporter.sendMail({
+        from: `"${name} (Portfolio)" <${smtpUser}>`,
+        to: RECIPIENT_EMAIL,
+        replyTo: email,
+        subject: emailSubject,
+        text: buildEmailText(payload),
+        html: buildEmailHtml(payload),
+      });
+
+      return NextResponse.json({
+        success: true,
+        provider: 'smtp',
+        message: 'Message sent successfully.',
+      });
+    }
+
+    // 3) Zero-config FormSubmit relay to saibansal87@gmail.com
+    const origin = request.headers.get('origin') || 'https://uivishal.vercel.app';
+    const referer = request.headers.get('referer') || `${origin}/`;
+    const formSubmitRes = await fetch(`https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Origin: origin,
+        Referer: referer,
+      },
+      body: JSON.stringify({
+        name,
+        email,
+        phone: phone || 'Not provided',
+        subject: subject || 'Portfolio Inquiry',
+        message,
+        _subject: emailSubject,
+        _replyto: email,
+        _template: 'table',
+      }),
+    });
+
+    if (formSubmitRes.ok) {
+      const fsData = await formSubmitRes.json().catch(() => ({}));
+      if (fsData.success === true || fsData.success === 'true') {
+        return NextResponse.json({
+          success: true,
+          provider: 'formsubmit',
+          message: 'Message sent successfully.',
+        });
+      }
+    }
+
+    return NextResponse.json(
+      { error: 'Server relay unavailable.', fallbackClient: true },
+      { status: 502 }
+    );
   } catch (error) {
-    console.error('Error saving message:', error);
-    return NextResponse.json({ error: 'Failed to save message' }, { status: 500 });
+    console.error('Contact submission error:', error);
+    return NextResponse.json(
+      { error: 'Failed to send message.', fallbackClient: true },
+      { status: 500 }
+    );
   }
 }

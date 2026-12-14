@@ -7,14 +7,14 @@ export default function Background() {
 
       <div className="parallax-layer" data-parallax="-0.18" data-parallax-mode="global">
         <div className="blob blob-1"></div>
-        <span className="tech-glyph tech-glyph-1">&lt;/&gt;</span>
-        <span className="tech-glyph tech-glyph-2">01</span>
+        <span className="tech-glyph tech-glyph-1"><i className="fas fa-desktop"></i> 1440px</span>
+        <span className="tech-glyph tech-glyph-2"><i className="fas fa-mobile-alt"></i> 375px</span>
       </div>
 
       <div className="parallax-layer" data-parallax="0.14" data-parallax-mode="global">
         <div className="blob blob-2"></div>
-        <span className="tech-glyph tech-glyph-3">{'{ UI }'}</span>
-        <span className="tech-glyph tech-glyph-4">API</span>
+        <span className="tech-glyph tech-glyph-3">{'{ UI / UX }'}</span>
+        <span className="tech-glyph tech-glyph-4">&lt;App /&gt;</span>
       </div>
 
       <div className="parallax-layer" data-parallax="-0.1" data-parallax-mode="global">

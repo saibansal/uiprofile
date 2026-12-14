@@ -1,40 +1,108 @@
 'use client';
 import { useState } from 'react';
 
+const TARGET_EMAIL = 'saibansal87@gmail.com';
+
 export default function Contact({ contact }) {
-  const [status, setStatus] = useState('idle'); // idle, sending, success
+  const [status, setStatus] = useState('idle'); // idle, sending, success, error
+  const [feedback, setFeedback] = useState('');
+  const [mailtoFallback, setMailtoFallback] = useState('');
+
+  const recipient = contact?.email || TARGET_EMAIL;
+
+  const sendViaClientFormSubmit = async (payload) => {
+    const res = await fetch(`https://formsubmit.co/ajax/${recipient}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        name: payload.name,
+        email: payload.email,
+        phone: payload.phone || 'Not provided',
+        subject: payload.subject || 'Portfolio Inquiry',
+        message: payload.message,
+        _subject: payload.subject
+          ? `[Portfolio] ${payload.subject} — ${payload.name}`
+          : `[Portfolio] New Inquiry from ${payload.name}`,
+        _replyto: payload.email,
+        _template: 'table',
+      }),
+    });
+
+    if (!res.ok) return false;
+    const data = await res.json().catch(() => ({}));
+    return data.success === true || data.success === 'true';
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setStatus('sending');
-    
+    setFeedback('');
+    setMailtoFallback('');
+
+    const form = e.target;
+    const payload = {
+      name: form.name.value.trim(),
+      email: form.email.value.trim(),
+      phone: form.phone.value.trim(),
+      subject: form.subject.value.trim(),
+      message: form.message.value.trim(),
+      _gotcha: form._gotcha.value,
+    };
+
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name: e.target.name.value,
-          email: e.target.email.value,
-          message: e.target.message.value,
-        }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
       });
 
-      if (response.ok) {
+      const resData = await response.json().catch(() => ({}));
+
+      if (response.ok && resData.success) {
         setStatus('success');
-        e.target.reset();
+        setFeedback(`Thank you! Your message has been sent to ${recipient}.`);
+        form.reset();
         setTimeout(() => {
           setStatus('idle');
-        }, 3000);
-      } else {
-        setStatus('idle');
-        alert('Failed to send message. Please try again.');
+          setFeedback('');
+        }, 6000);
+        return;
       }
+
+      // If server relay could not send (e.g. cloud IP without SMTP env var), try direct browser relay
+      if (resData.fallbackClient) {
+        const sentDirectly = await sendViaClientFormSubmit(payload);
+        if (sentDirectly) {
+          setStatus('success');
+          setFeedback(`Thank you! Your message has been sent to ${recipient}.`);
+          form.reset();
+          setTimeout(() => {
+            setStatus('idle');
+            setFeedback('');
+          }, 6000);
+          return;
+        }
+      }
+
+      setStatus('error');
+      setFeedback(resData.error || 'Could not send message automatically. You can email directly below.');
+      const mailSubject = encodeURIComponent(payload.subject || `Portfolio Inquiry from ${payload.name}`);
+      const mailBody = encodeURIComponent(
+        `Name: ${payload.name}\nEmail: ${payload.email}\nPhone: ${payload.phone || 'N/A'}\n\n${payload.message}`
+      );
+      setMailtoFallback(`mailto:${recipient}?subject=${mailSubject}&body=${mailBody}`);
     } catch (error) {
       console.error('Submission error:', error);
-      setStatus('idle');
-      alert('An error occurred. Please try again later.');
+      setStatus('error');
+      setFeedback('Network error while sending message. Please try again or email directly.');
+      const mailSubject = encodeURIComponent(payload.subject || `Portfolio Inquiry from ${payload.name}`);
+      const mailBody = encodeURIComponent(
+        `Name: ${payload.name}\nEmail: ${payload.email}\nPhone: ${payload.phone || 'N/A'}\n\n${payload.message}`
+      );
+      setMailtoFallback(`mailto:${recipient}?subject=${mailSubject}&body=${mailBody}`);
     }
   };
 
@@ -52,7 +120,7 @@ export default function Contact({ contact }) {
                 <div className="contact-info">
                     <h3>Let&apos;s build something <span className="text-gradient">meaningful</span> together.</h3>
                     <p>Open to Senior UI &amp; UI/UX Development opportunities. If you have a project or role where my skills can add value, I&apos;d love to hear from you.</p>
-                    
+
                     <div className="contact-details">
                         <div className="contact-item">
                             <i className="fas fa-envelope"></i>
@@ -86,21 +154,53 @@ export default function Contact({ contact }) {
                         )}
                     </div>
                 </div>
-                
+
                 <form className="contact-form" onSubmit={handleSubmit}>
-                    <div className="form-group">
-                        <input type="text" id="name" name="name" placeholder="Your Name" required />
+                    <input type="text" name="_gotcha" tabIndex="-1" autoComplete="off" className="honeypot-field" aria-hidden="true" />
+                    <div className="form-row-2">
+                        <div className="form-group">
+                            <input type="text" id="name" name="name" placeholder="Your Name *" required />
+                        </div>
+                        <div className="form-group">
+                            <input type="email" id="email" name="email" placeholder="Your Email *" required />
+                        </div>
+                    </div>
+                    <div className="form-row-2">
+                        <div className="form-group">
+                            <input type="tel" id="phone" name="phone" placeholder="Phone Number (Optional)" />
+                        </div>
+                        <div className="form-group">
+                            <input type="text" id="subject" name="subject" placeholder="Subject (Optional)" />
+                        </div>
                     </div>
                     <div className="form-group">
-                        <input type="email" id="email" name="email" placeholder="Your Email" required />
+                        <textarea id="message" name="message" rows="5" placeholder="Your Message *" required></textarea>
                     </div>
-                    <div className="form-group">
-                        <textarea id="message" name="message" rows="5" placeholder="Your Message" required></textarea>
-                    </div>
-                    <button type="submit" className={`btn w-100 ${status === 'success' ? 'btn-outline' : 'btn-primary'}`} style={{opacity: status === 'sending' ? 0.8 : 1}}>
+
+                    {feedback && (
+                      <div className={`form-feedback ${status === 'success' ? 'is-success' : 'is-error'}`} role="status">
+                          <i className={`fas ${status === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}`}></i>
+                          <div>
+                              <span>{feedback}</span>
+                              {mailtoFallback && (
+                                <a href={mailtoFallback} className="form-fallback-link">
+                                  Open in Email App <i className="fas fa-external-link-alt"></i>
+                                </a>
+                              )}
+                          </div>
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={status === 'sending'}
+                      className={`btn w-100 ${status === 'success' ? 'btn-outline' : 'btn-primary'}`}
+                      style={{opacity: status === 'sending' ? 0.8 : 1}}
+                    >
                         {status === 'idle' && <>Send Message <i className="fas fa-paper-plane"></i></>}
                         {status === 'sending' && <><i className="fas fa-spinner fa-spin"></i> Sending...</>}
                         {status === 'success' && <><i className="fas fa-check"></i> Message Sent!</>}
+                        {status === 'error' && <>Try Again <i className="fas fa-redo"></i></>}
                     </button>
                 </form>
             </div>
