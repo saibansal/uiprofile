@@ -35,6 +35,16 @@ export default function Home() {
       <Work projects={data.projects} projectLinks={data.projectLinks} />
       <Contact contact={data.contact} />
       <Footer settings={data.settings} socials={data.hero.socials} />
+      <a
+        href={data.contact?.whatsappUrl || data.hero?.socials?.whatsapp || 'https://wa.me/917009348182'}
+        target="_blank"
+        rel="noreferrer"
+        className="whatsapp-float"
+        aria-label="Chat on WhatsApp"
+        title="Chat on WhatsApp: 7009348182"
+      >
+        <i className="fab fa-whatsapp"></i>
+      </a>
     </>
   );
 }

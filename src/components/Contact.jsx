@@ -153,6 +153,23 @@ export default function Contact({ contact }) {
                                 <p><a href={`tel:${contact.phone}`}>{contact.phone}</a></p>
                             </div>
                         </div>
+                        {(contact.whatsappUrl || contact.whatsapp) && (
+                          <div className="contact-item">
+                              <i className="fab fa-whatsapp" style={{color: '#25D366'}}></i>
+                              <div>
+                                  <h4>WhatsApp</h4>
+                                  <p>
+                                    <a
+                                      href={contact.whatsappUrl || `https://wa.me/91${contact.whatsapp}`}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      {contact.whatsapp || '7009348182'}
+                                    </a>
+                                  </p>
+                              </div>
+                          </div>
+                        )}
                         <div className="contact-item">
                             <i className="fas fa-map-marker-alt"></i>
                             <div>

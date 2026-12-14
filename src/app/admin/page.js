@@ -206,6 +206,7 @@ export default function AdminPanel() {
           
           <h4 style={{marginTop: '20px'}}>Social Links</h4>
           <input style={inputStyle} value={data.hero.socials.linkedin || ''} onChange={e => updateField(['hero', 'socials', 'linkedin'], e.target.value)} placeholder="LinkedIn URL" />
+          <input style={inputStyle} value={data.hero.socials.whatsapp || ''} onChange={e => updateField(['hero', 'socials', 'whatsapp'], e.target.value)} placeholder="WhatsApp URL (https://wa.me/917009348182)" />
           <input style={inputStyle} value={data.hero.socials.github || ''} onChange={e => updateField(['hero', 'socials', 'github'], e.target.value)} placeholder="GitHub URL" />
           <input style={inputStyle} value={data.hero.socials.globe || ''} onChange={e => updateField(['hero', 'socials', 'globe'], e.target.value)} placeholder="Website URL" />
           <input style={inputStyle} value={data.hero.socials.twitter || ''} onChange={e => updateField(['hero', 'socials', 'twitter'], e.target.value)} placeholder="Twitter/X URL" />

@@ -1,6 +1,7 @@
 export default function Footer({ settings, socials }) {
   const iconMap = {
       linkedin: 'fab fa-linkedin-in',
+      whatsapp: 'fab fa-whatsapp',
       github: 'fab fa-github',
       globe: 'fas fa-globe',
       twitter: 'fab fa-twitter',
@@ -20,7 +21,7 @@ export default function Footer({ settings, socials }) {
             <div className="social-links">
                 {Object.entries(socials || {}).map(([key, url]) => {
                     if (url) {
-                        return <a key={key} href={url} target="_blank" rel="noreferrer" aria-label={key}><i className={iconMap[key] || 'fas fa-link'}></i></a>;
+                        return <a key={key} href={url} target="_blank" rel="noreferrer" aria-label={key} className={`social-${key}`}><i className={iconMap[key] || 'fas fa-link'}></i></a>;
                     }
                     return null;
                 })}

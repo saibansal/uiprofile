@@ -1,6 +1,7 @@
 export default function Hero({ hero }) {
     const iconMap = {
         linkedin: 'fab fa-linkedin-in',
+        whatsapp: 'fab fa-whatsapp',
         github: 'fab fa-github',
         globe: 'fas fa-globe',
         twitter: 'fab fa-twitter',
@@ -46,7 +47,15 @@ export default function Hero({ hero }) {
                             {Object.entries(socials).map(([key, url]) => {
                                 if (url) {
                                     return (
-                                      <a key={key} href={url} target="_blank" rel="noreferrer" aria-label={key} title={key}>
+                                      <a
+                                        key={key}
+                                        href={url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        aria-label={key}
+                                        title={key}
+                                        className={`social-${key}`}
+                                      >
                                         <i className={iconMap[key] || 'fas fa-link'}></i>
                                       </a>
                                     );
