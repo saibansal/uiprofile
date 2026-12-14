@@ -11,29 +11,36 @@ export default function Contact({ contact }) {
   const recipient = contact?.email || TARGET_EMAIL;
 
   const sendViaClientFormSubmit = async (payload) => {
-    const res = await fetch(`https://formsubmit.co/ajax/${recipient}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({
-        name: payload.name,
-        email: payload.email,
-        phone: payload.phone || 'Not provided',
-        subject: payload.subject || 'Portfolio Inquiry',
-        message: payload.message,
-        _subject: payload.subject
-          ? `[Portfolio] ${payload.subject} — ${payload.name}`
-          : `[Portfolio] New Inquiry from ${payload.name}`,
-        _replyto: payload.email,
-        _template: 'table',
-      }),
-    });
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${recipient}`, {
+        method: 'POST',
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: payload.name,
+          email: payload.email,
+          phone: payload.phone || 'Not provided',
+          subject: payload.subject || 'Portfolio Inquiry',
+          message: payload.message,
+          _subject: payload.subject
+            ? `[Portfolio] ${payload.subject} — ${payload.name}`
+            : `[Portfolio] New Inquiry from ${payload.name}`,
+          _replyto: payload.email,
+          _template: 'table',
+        }),
+      });
 
-    if (!res.ok) return false;
-    const data = await res.json().catch(() => ({}));
-    return data.success === true || data.success === 'true';
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && (data.success === true || data.success === 'true')) {
+        return { ok: true };
+      }
+      return { ok: false, message: data.message || '' };
+    } catch {
+      return { ok: false, message: '' };
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -72,10 +79,10 @@ export default function Contact({ contact }) {
         return;
       }
 
-      // If server relay could not send (e.g. cloud IP without SMTP env var), try direct browser relay
+      // If server relay could not send, try direct browser relay
       if (resData.fallbackClient) {
-        const sentDirectly = await sendViaClientFormSubmit(payload);
-        if (sentDirectly) {
+        const directResult = await sendViaClientFormSubmit(payload);
+        if (directResult.ok) {
           setStatus('success');
           setFeedback(`Thank you! Your message has been sent to ${recipient}.`);
           form.reset();
@@ -83,6 +90,16 @@ export default function Contact({ contact }) {
             setStatus('idle');
             setFeedback('');
           }, 6000);
+          return;
+        }
+        if (directResult.message) {
+          setStatus('error');
+          setFeedback(`${directResult.message} (Check ${recipient} Inbox/Spam or send directly below.)`);
+          const mailSubject = encodeURIComponent(payload.subject || `Portfolio Inquiry from ${payload.name}`);
+          const mailBody = encodeURIComponent(
+            `Name: ${payload.name}\nEmail: ${payload.email}\nPhone: ${payload.phone || 'N/A'}\n\n${payload.message}`
+          );
+          setMailtoFallback(`mailto:${recipient}?subject=${mailSubject}&body=${mailBody}`);
           return;
         }
       }

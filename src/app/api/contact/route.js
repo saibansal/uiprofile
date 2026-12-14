@@ -92,7 +92,6 @@ export async function POST(request) {
   try {
     const body = await request.json();
 
-    // Honeypot anti-spam check
     if (body._gotcha) {
       return NextResponse.json({ success: true });
     }
@@ -125,42 +124,9 @@ export async function POST(request) {
     const payload = { name, email, phone, subject, message, submittedAt };
     saveLocalBackup({ id: Date.now().toString(), ...payload });
 
-    // 1) Resend API (if configured)
-    if (process.env.RESEND_API_KEY) {
-      const resendRes = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: process.env.RESEND_FROM_EMAIL || 'Portfolio Contact <onboarding@resend.dev>',
-          to: [RECIPIENT_EMAIL],
-          reply_to: email,
-          subject: emailSubject,
-          html: buildEmailHtml(payload),
-          text: buildEmailText(payload),
-        }),
-      });
-
-      if (!resendRes.ok) {
-        const errText = await resendRes.text();
-        console.error('Resend API failed:', errText);
-        return NextResponse.json(
-          { error: 'Email service failed to deliver message.' },
-          { status: 502 }
-        );
-      }
-
-      return NextResponse.json({
-        success: true,
-        provider: 'resend',
-        message: 'Message sent successfully.',
-      });
-    }
-
-    // 2) Gmail / SMTP via Nodemailer (if SMTP_PASS or GMAIL_APP_PASSWORD is set)
-    const smtpPass = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD;
+    // 1) Gmail / SMTP via Nodemailer (recommended for direct delivery to saibansal87@gmail.com)
+    const rawSmtpPass = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || '';
+    const smtpPass = rawSmtpPass.replace(/\s+/g, '');
     if (smtpPass) {
       const smtpUser = process.env.SMTP_USER || RECIPIENT_EMAIL;
       const transporter = nodemailer.createTransport({
@@ -189,42 +155,123 @@ export async function POST(request) {
       });
     }
 
-    // 3) Zero-config FormSubmit relay to saibansal87@gmail.com
+    // 2) Resend API (if RESEND_API_KEY is configured)
+    if (process.env.RESEND_API_KEY) {
+      const resendRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: process.env.RESEND_FROM_EMAIL || 'Portfolio Contact <onboarding@resend.dev>',
+          to: [RECIPIENT_EMAIL],
+          reply_to: email,
+          subject: emailSubject,
+          html: buildEmailHtml(payload),
+          text: buildEmailText(payload),
+        }),
+      });
+
+      if (!resendRes.ok) {
+        const errText = await resendRes.text();
+        console.error('Resend API failed:', errText);
+        return NextResponse.json(
+          { error: 'Resend failed to deliver message.' },
+          { status: 502 }
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        provider: 'resend',
+        message: 'Message sent successfully.',
+      });
+    }
+
+    // 3) Web3Forms API (if WEB3FORMS_ACCESS_KEY is configured)
+    if (process.env.WEB3FORMS_ACCESS_KEY) {
+      const w3Res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: process.env.WEB3FORMS_ACCESS_KEY,
+          name,
+          email,
+          phone: phone || 'Not provided',
+          subject: emailSubject,
+          message,
+          replyto: email,
+        }),
+      });
+
+      const w3Data = await w3Res.json().catch(() => ({}));
+      if (w3Res.ok && w3Data.success) {
+        return NextResponse.json({
+          success: true,
+          provider: 'web3forms',
+          message: 'Message sent successfully.',
+        });
+      }
+      return NextResponse.json(
+        { error: w3Data.message || 'Web3Forms failed to deliver message.' },
+        { status: 502 }
+      );
+    }
+
+    // 4) Zero-config FormSubmit relay fallback (fast 6s timeout)
     const origin = request.headers.get('origin') || 'https://uivishal.vercel.app';
     const referer = request.headers.get('referer') || `${origin}/`;
-    const formSubmitRes = await fetch(`https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        Origin: origin,
-        Referer: referer,
-      },
-      body: JSON.stringify({
-        name,
-        email,
-        phone: phone || 'Not provided',
-        subject: subject || 'Portfolio Inquiry',
-        message,
-        _subject: emailSubject,
-        _replyto: email,
-        _template: 'table',
-      }),
-    });
+    try {
+      const formSubmitRes = await fetch(`https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`, {
+        method: 'POST',
+        signal: AbortSignal.timeout(6000),
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Origin: origin,
+          Referer: referer,
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          phone: phone || 'Not provided',
+          subject: subject || 'Portfolio Inquiry',
+          message,
+          _subject: emailSubject,
+          _replyto: email,
+          _template: 'table',
+        }),
+      });
 
-    if (formSubmitRes.ok) {
       const fsData = await formSubmitRes.json().catch(() => ({}));
-      if (fsData.success === true || fsData.success === 'true') {
+      if (formSubmitRes.ok && (fsData.success === true || fsData.success === 'true')) {
         return NextResponse.json({
           success: true,
           provider: 'formsubmit',
           message: 'Message sent successfully.',
         });
       }
+
+      if (fsData.message) {
+        return NextResponse.json(
+          { error: fsData.message, fallbackClient: true },
+          { status: 502 }
+        );
+      }
+    } catch (relayErr) {
+      console.warn('FormSubmit server relay failed:', relayErr.message);
     }
 
     return NextResponse.json(
-      { error: 'Server relay unavailable.', fallbackClient: true },
+      {
+        error: 'Email service is not configured on the server yet (add SMTP_PASS in Vercel Environment Variables).',
+        fallbackClient: true,
+        needsConfig: true,
+      },
       { status: 502 }
     );
   } catch (error) {
