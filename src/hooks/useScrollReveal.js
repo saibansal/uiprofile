@@ -1,4 +1,5 @@
 'use client';
+
 import { useEffect } from 'react';
 
 export function useScrollReveal(trigger) {
@@ -11,142 +12,86 @@ export function useScrollReveal(trigger) {
     const animateElements = document.querySelectorAll('.reveal');
 
     if (prefersReducedMotion) {
-      animateElements.forEach(el => el.classList.add('active'));
-      return;
-    }
+      animateElements.forEach((el) => {
+        el.classList.add('in');
+        el.classList.add('active');
+      });
+    } else {
+      const observer = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in');
+              entry.target.classList.add('active');
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1 }
+      );
 
-    const observerOptions = {
-      root: null,
-      rootMargin: '0px 0px -24px 0px',
-      threshold: 0.06
-    };
-
-    const observer = new IntersectionObserver((entries, obs) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('active');
-          obs.unobserve(entry.target);
+      animateElements.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.94) {
+          el.classList.add('in');
+          el.classList.add('active');
+        } else {
+          observer.observe(el);
         }
       });
-    }, observerOptions);
 
-    animateElements.forEach((el, index) => {
-      el.style.transitionDelay = `${(index % 4) * 0.09}s`;
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.94) {
-        el.classList.add('active');
-      } else {
-        observer.observe(el);
-      }
-    });
+      var cleanupObserver = () => observer.disconnect();
+    }
 
-    // Zero-jank compositor-friendly parallax (native wheel untouched; smooth rAF anchor click)
-    const parallaxNodes = Array.from(document.querySelectorAll('[data-parallax]'));
-    let parallaxRafId = null;
-    let anchorAnimId = null;
-
-    const getMaxScroll = () =>
-      Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-
-    const updateParallax = () => {
-      parallaxRafId = null;
-      const scrollY = window.scrollY || window.pageYOffset;
-      const maxScroll = getMaxScroll();
-      const progress = maxScroll > 0 ? Math.min(Math.max(scrollY / maxScroll, 0), 1) : 0;
-      document.documentElement.style.setProperty('--scroll-progress', progress.toFixed(4));
-
-      const viewportCenter = window.innerHeight * 0.5;
-      const isMobile = window.innerWidth <= 768;
-
-      for (let i = 0; i < parallaxNodes.length; i++) {
-        const node = parallaxNodes[i];
-        const speed = parseFloat(node.getAttribute('data-parallax') || '0');
-        const mode = node.getAttribute('data-parallax-mode') || 'viewport';
-        const effectiveSpeed = isMobile ? speed * 0.4 : speed;
-
-        if (mode === 'global') {
-          const offsetY = Math.max(Math.min(scrollY * effectiveSpeed, 280), -280);
-          node.style.transform = `translate3d(0, ${offsetY.toFixed(1)}px, 0)`;
-        } else {
-          const rect = node.getBoundingClientRect();
-          const elementCenter = rect.top + rect.height * 0.5;
-          const deltaFromCenter = elementCenter - viewportCenter;
-          const offsetY = Math.max(Math.min(deltaFromCenter * effectiveSpeed, 48), -48);
-          node.style.transform = `translate3d(0, ${offsetY.toFixed(1)}px, 0)`;
-        }
-      }
-    };
-
+    // Scroll progress bar
+    const progressEl = document.getElementById('progress');
     const onScroll = () => {
-      if (parallaxRafId === null) {
-        parallaxRafId = window.requestAnimationFrame(updateParallax);
-      }
+      if (!progressEl) return;
+      const h = document.documentElement;
+      const denom = Math.max(1, h.scrollHeight - h.clientHeight);
+      progressEl.style.width = `${Math.min(100, (h.scrollTop / denom) * 100)}%`;
     };
-
-    const easeInOutCubic = (t) =>
-      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
-    const onAnchorClick = (e) => {
-      const anchor = e.target.closest('a[href^="#"]');
-      if (!anchor) return;
-      const href = anchor.getAttribute('href');
-      if (!href || href === '#') return;
-
-      const targetEl = document.querySelector(href);
-      if (!targetEl) return;
-
-      e.preventDefault();
-      if (anchorAnimId !== null) window.cancelAnimationFrame(anchorAnimId);
-
-      const startY = window.scrollY || window.pageYOffset;
-      const offset = href === '#home' ? 0 : 72;
-      const destY = Math.max(
-        0,
-        Math.min(targetEl.getBoundingClientRect().top + startY - offset, getMaxScroll())
-      );
-      const distance = destY - startY;
-      const duration = 950;
-      const startTime = performance.now();
-
-      const step = (now) => {
-        const elapsed = now - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const eased = easeInOutCubic(progress);
-        window.scrollTo({ top: startY + distance * eased, behavior: 'instant' });
-
-        if (progress < 1) {
-          anchorAnimId = window.requestAnimationFrame(step);
-        } else {
-          anchorAnimId = null;
-        }
-      };
-
-      anchorAnimId = window.requestAnimationFrame(step);
-    };
-
-    const cancelAnchorScroll = () => {
-      if (anchorAnimId !== null) {
-        window.cancelAnimationFrame(anchorAnimId);
-        anchorAnimId = null;
-      }
-    };
-
-    updateParallax();
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    window.addEventListener('wheel', cancelAnchorScroll, { passive: true });
-    window.addEventListener('touchstart', cancelAnchorScroll, { passive: true });
-    document.addEventListener('click', onAnchorClick);
+
+    // Delegated spotlight glow on .spot cards
+    const onPointerMove = (e) => {
+      const card = e.target.closest?.('.spot');
+      if (card) {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      }
+    };
+    document.addEventListener('pointermove', onPointerMove, { passive: true });
+
+    // Magnetic buttons (hover devices only)
+    const cleanups = [];
+    if (!prefersReducedMotion && window.matchMedia('(hover: hover)').matches) {
+      document.querySelectorAll('.magnet').forEach((btn) => {
+        const handleMove = (e) => {
+          const r = btn.getBoundingClientRect();
+          const tx = (e.clientX - r.left - r.width / 2) * 0.22;
+          const ty = (e.clientY - r.top - r.height / 2) * 0.3;
+          btn.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)`;
+        };
+        const handleLeave = () => {
+          btn.style.transform = '';
+        };
+        btn.addEventListener('pointermove', handleMove);
+        btn.addEventListener('pointerleave', handleLeave);
+        cleanups.push(() => {
+          btn.removeEventListener('pointermove', handleMove);
+          btn.removeEventListener('pointerleave', handleLeave);
+        });
+      });
+    }
 
     return () => {
-      observer.disconnect();
+      if (cleanupObserver) cleanupObserver();
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      window.removeEventListener('wheel', cancelAnchorScroll);
-      window.removeEventListener('touchstart', cancelAnchorScroll);
-      document.removeEventListener('click', onAnchorClick);
-      if (parallaxRafId !== null) window.cancelAnimationFrame(parallaxRafId);
-      if (anchorAnimId !== null) window.cancelAnimationFrame(anchorAnimId);
+      document.removeEventListener('pointermove', onPointerMove);
+      cleanups.forEach((fn) => fn());
     };
   }, [trigger]);
 }

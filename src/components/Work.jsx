@@ -1,7 +1,35 @@
 'use client';
+
 import { useState, useMemo } from 'react';
 
 const ITEMS_PER_PAGE = 9;
+
+const CATEGORY_FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'wordpress', label: 'WordPress' },
+  { id: 'react', label: 'React & JS' },
+  { id: 'uiux', label: 'UI / UX' },
+  { id: 'html', label: 'HTML5 / CSS3' },
+];
+
+const GRADIENT_CLASSES = ['g1', 'g2', 'g3', 'g4'];
+
+function matchesCategory(project, category) {
+  if (category === 'all') return true;
+  const haystack = [
+    ...(project.tags || []),
+    project.title || '',
+    project.description || '',
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  if (category === 'wordpress') return haystack.includes('wordpress');
+  if (category === 'react') return haystack.includes('react') || haystack.includes('javascript');
+  if (category === 'uiux') return haystack.includes('ui') || haystack.includes('ux');
+  if (category === 'html') return haystack.includes('html') || haystack.includes('bootstrap');
+  return true;
+}
 
 function getPageNumbers(currentPage, totalPages) {
   if (totalPages <= 7) {
@@ -19,21 +47,25 @@ function getPageNumbers(currentPage, totalPages) {
 }
 
 export default function Work({ projects = [] }) {
-  const [viewMode, setViewMode] = useState('grid'); // 'grid' by default, or 'list'
+  const [viewMode, setViewMode] = useState('grid');
+  const [activeCategory, setActiveCategory] = useState('all');
   const [featuredQuery, setFeaturedQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [previewProject, setPreviewProject] = useState(null);
 
   const filteredProjects = useMemo(() => {
     const q = featuredQuery.trim().toLowerCase();
-    if (!q) return projects;
-    return projects.filter(p =>
-      (p.title || '').toLowerCase().includes(q) ||
-      (p.description || '').toLowerCase().includes(q) ||
-      (p.url || '').toLowerCase().includes(q) ||
-      (p.tags || []).some(t => t.toLowerCase().includes(q))
-    );
-  }, [projects, featuredQuery]);
+    return projects.filter((p) => {
+      if (!matchesCategory(p, activeCategory)) return false;
+      if (!q) return true;
+      return (
+        (p.title || '').toLowerCase().includes(q) ||
+        (p.description || '').toLowerCase().includes(q) ||
+        (p.url || '').toLowerCase().includes(q) ||
+        (p.tags || []).some((t) => t.toLowerCase().includes(q))
+      );
+    });
+  }, [projects, activeCategory, featuredQuery]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProjects.length / ITEMS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
@@ -58,265 +90,280 @@ export default function Work({ projects = [] }) {
   };
 
   return (
-    <section id="work" className="work section">
-        <div className="container">
-            <div className="section-parallax-head" data-parallax="-0.035">
-              <div className="section-header reveal" style={{marginBottom: '2.5rem'}}>
-                  <span className="section-eyebrow">03 / Selected Work</span>
-                  <h2 className="section-title">Featured <span className="text-gradient">Projects</span></h2>
-                  <p className="section-subtitle">Key projects spanning WordPress e-commerce, ReactJS, and responsive web development.</p>
-              </div>
-            </div>
-
-            <div className="featured-toolbar reveal">
-                <div className="featured-toolbar-left">
-                  <span className="featured-count">{filteredProjects.length} of {projects.length} Projects</span>
-                  <input
-                    type="text"
-                    className="directory-search featured-search"
-                    placeholder="Filter featured projects..."
-                    value={featuredQuery}
-                    onChange={(e) => {
-                      setFeaturedQuery(e.target.value);
-                      setCurrentPage(1);
-                    }}
-                    aria-label="Filter featured projects"
-                  />
-                </div>
-                <div className="view-toggle" role="group" aria-label="Featured projects layout">
-                    <button
-                      type="button"
-                      className={`view-toggle-btn ${viewMode === 'grid' ? 'active' : ''}`}
-                      onClick={() => setViewMode('grid')}
-                      aria-pressed={viewMode === 'grid'}
-                    >
-                      <i className="fas fa-th-large"></i> Grid
-                    </button>
-                    <button
-                      type="button"
-                      className={`view-toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
-                      onClick={() => setViewMode('list')}
-                      aria-pressed={viewMode === 'list'}
-                    >
-                      <i className="fas fa-list"></i> List
-                    </button>
-                </div>
-            </div>
-
-            {filteredProjects.length > 0 ? (
-              <>
-                {viewMode === 'list' ? (
-                  <div className="projects-list-compact">
-                      {paginatedProjects.map(project => (
-                        <div key={`${safePage}-${project.id}`} className="project-row-compact glass-card">
-                            <div
-                              className={`project-thumb-compact ${project.image ? 'is-clickable' : ''}`}
-                              onClick={() => project.image && setPreviewProject(project)}
-                              title={project.image ? 'Click to preview screenshot' : undefined}
-                            >
-                                {project.image ? (
-                                  <>
-                                    <img src={project.image} alt={project.title} loading="lazy" />
-                                    <span className="thumb-zoom-hint"><i className="fas fa-expand-alt"></i></span>
-                                  </>
-                                ) : (
-                                  <div className="project-thumb-icon">
-                                    <i className="fas fa-laptop-code"></i>
-                                  </div>
-                                )}
-                            </div>
-
-                            <div className="project-row-body">
-                                <div className="project-row-head">
-                                    <h3>{project.title}</h3>
-                                    {project.duration && (
-                                      <span className="project-duration-compact">{project.duration}</span>
-                                    )}
-                                </div>
-                                <p className="project-desc-compact">{project.description}</p>
-                                {project.responsibilities && project.responsibilities.length > 0 && (
-                                  <ul className="project-resp-compact">
-                                    {project.responsibilities.map((item, idx) => (
-                                      <li key={idx}>{item}</li>
-                                    ))}
-                                  </ul>
-                                )}
-                                <div className="project-tags-compact">
-                                    {(project.tags || []).map(tag => (
-                                      <span key={tag}>{tag}</span>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {project.url && (
-                              <div className="project-row-action">
-                                  <a
-                                    href={project.url}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="btn-compact"
-                                  >
-                                    Visit <i className="fas fa-external-link-alt"></i>
-                                  </a>
-                              </div>
-                            )}
-                        </div>
-                      ))}
-                  </div>
-                ) : (
-                  <div className="projects-grid-compact">
-                      {paginatedProjects.map(project => (
-                        <div key={`${safePage}-${project.id}`} className="project-card-compact glass-card">
-                            <div
-                              className={`project-img-compact ${project.image ? 'is-clickable' : ''}`}
-                              onClick={() => project.image && setPreviewProject(project)}
-                              title={project.image ? 'Click to preview screenshot' : undefined}
-                            >
-                                {project.image ? (
-                                  <img src={project.image} alt={project.title} loading="lazy" />
-                                ) : (
-                                  <div className="project-placeholder-compact">
-                                    <i className="fas fa-laptop-code"></i>
-                                    <span>{project.title}</span>
-                                  </div>
-                                )}
-                                {project.url && (
-                                  <a
-                                    href={project.url}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="project-grid-link"
-                                    title="Open project"
-                                    onClick={(e) => e.stopPropagation()}
-                                  >
-                                    <i className="fas fa-external-link-alt"></i>
-                                  </a>
-                                )}
-                            </div>
-                            <div className="project-info-compact">
-                                {project.duration && (
-                                  <span className="project-duration-compact">{project.duration}</span>
-                                )}
-                                <h3>{project.title}</h3>
-                                <p className="project-desc-compact">{project.description}</p>
-                                {project.responsibilities && project.responsibilities.length > 0 && (
-                                  <ul className="project-resp-compact">
-                                    {project.responsibilities.map((item, idx) => (
-                                      <li key={idx}>{item}</li>
-                                    ))}
-                                  </ul>
-                                )}
-                                <div className="project-tags-compact">
-                                    {(project.tags || []).map(tag => (
-                                      <span key={tag}>{tag}</span>
-                                    ))}
-                                </div>
-                                {project.url && (
-                                  <div className="project-grid-action">
-                                      <a
-                                        href={project.url}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="btn-compact"
-                                      >
-                                        Visit <i className="fas fa-external-link-alt"></i>
-                                      </a>
-                                  </div>
-                                )}
-                            </div>
-                        </div>
-                      ))}
-                  </div>
-                )}
-
-                {totalPages > 1 && (
-                  <nav className="projects-pagination" aria-label="Projects pagination">
-                      <span className="pagination-summary">
-                        Showing {startIndex + 1}–{Math.min(startIndex + ITEMS_PER_PAGE, filteredProjects.length)} of {filteredProjects.length} projects
-                      </span>
-                      <div className="pagination-controls">
-                          <button
-                            type="button"
-                            className="pagination-btn pagination-nav"
-                            onClick={() => handlePageChange(safePage - 1)}
-                            disabled={safePage === 1}
-                            aria-label="Previous page"
-                          >
-                            <i className="fas fa-chevron-left"></i> Prev
-                          </button>
-
-                          {pageNumbers.map((item) =>
-                            typeof item === 'number' ? (
-                              <button
-                                key={item}
-                                type="button"
-                                className={`pagination-btn ${item === safePage ? 'active' : ''}`}
-                                onClick={() => handlePageChange(item)}
-                                aria-label={`Page ${item}`}
-                                aria-current={item === safePage ? 'page' : undefined}
-                              >
-                                {item}
-                              </button>
-                            ) : (
-                              <span key={item} className="pagination-ellipsis" aria-hidden="true">…</span>
-                            )
-                          )}
-
-                          <button
-                            type="button"
-                            className="pagination-btn pagination-nav"
-                            onClick={() => handlePageChange(safePage + 1)}
-                            disabled={safePage === totalPages}
-                            aria-label="Next page"
-                          >
-                            Next <i className="fas fa-chevron-right"></i>
-                          </button>
-                      </div>
-                  </nav>
-                )}
-              </>
-            ) : (
-              <p style={{color: 'var(--text-secondary)', textAlign: 'center', padding: '2rem 0'}}>
-                No matching featured projects found.
-              </p>
-            )}
+    <section id="work">
+      <div className="container">
+        <div className="sec-head">
+          <span className="eyebrow reveal">02 — Selected work</span>
+          <h2 className="sec-title reveal" style={{ '--d': '0.1s' }}>
+            Projects I&apos;m <span className="grad">proud of</span>
+          </h2>
+          <p className="sec-sub reveal" style={{ '--d': '0.2s' }}>
+            Real-world WordPress e-commerce portals, ReactJS interfaces, and responsive front-end builds.
+          </p>
         </div>
 
-        {previewProject && (
-          <div className="project-modal-backdrop" onClick={() => setPreviewProject(null)}>
-              <div className="project-modal-card" onClick={(e) => e.stopPropagation()}>
-                  <div className="project-modal-header">
-                      <div>
-                          <h4>{previewProject.title}</h4>
-                          {previewProject.url && <p>{previewProject.url}</p>}
+        <div className="work-toolbar reveal">
+          <div className="filters" role="group" aria-label="Filter projects by category">
+            {CATEGORY_FILTERS.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                className={`filter ${activeCategory === cat.id ? 'active' : ''}`}
+                onClick={() => {
+                  setActiveCategory(cat.id);
+                  setCurrentPage(1);
+                }}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="work-toolbar-right">
+            <span className="featured-count">
+              {filteredProjects.length} of {projects.length}
+            </span>
+            <input
+              type="text"
+              className="directory-search"
+              placeholder="Search projects..."
+              value={featuredQuery}
+              onChange={(e) => {
+                setFeaturedQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              aria-label="Filter featured projects"
+            />
+            <div className="view-toggle" role="group" aria-label="Featured projects layout">
+              <button
+                type="button"
+                className={`view-toggle-btn ${viewMode === 'grid' ? 'active' : ''}`}
+                onClick={() => setViewMode('grid')}
+                aria-pressed={viewMode === 'grid'}
+              >
+                <i className="fas fa-th-large"></i> Grid
+              </button>
+              <button
+                type="button"
+                className={`view-toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
+                onClick={() => setViewMode('list')}
+                aria-pressed={viewMode === 'list'}
+              >
+                <i className="fas fa-list"></i> List
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {filteredProjects.length > 0 ? (
+          <>
+            {viewMode === 'list' ? (
+              <div className="projects-list-compact">
+                {paginatedProjects.map((project) => (
+                  <article key={`${safePage}-${project.id}`} className="spot project-row-compact">
+                    <div
+                      className={`project-thumb-compact ${project.image ? 'is-clickable' : ''}`}
+                      onClick={() => project.image && setPreviewProject(project)}
+                      title={project.image ? 'Click to preview screenshot' : undefined}
+                    >
+                      {project.image ? (
+                        <img src={project.image} alt={project.title} loading="lazy" />
+                      ) : (
+                        <div className="project-thumb-icon">
+                          <i className="fas fa-laptop-code"></i>
+                        </div>
+                      )}
+                    </div>
+
+                    <div>
+                      <div className="project-row-head">
+                        <h3>{project.title}</h3>
+                        {project.duration && (
+                          <span className="project-duration-badge">{project.duration}</span>
+                        )}
                       </div>
-                      <button
-                        type="button"
-                        className="project-modal-close"
-                        onClick={() => setPreviewProject(null)}
-                        aria-label="Close preview"
-                      >
-                        <i className="fas fa-times"></i>
-                      </button>
-                  </div>
-                  <div className="project-modal-body">
-                      <img src={previewProject.image} alt={previewProject.title} />
-                  </div>
-                  {previewProject.url && (
-                    <div className="project-modal-footer">
+                      <p className="project-desc-compact">{project.description}</p>
+                      <div className="tags" style={{ marginTop: 0 }}>
+                        {(project.tags || []).map((tag) => (
+                          <span key={tag}>{tag}</span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {project.url && (
+                      <div className="project-row-action">
                         <a
-                          href={previewProject.url}
+                          href={project.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="btn btn-primary"
+                          className="btn-visit"
                         >
-                          Visit Live Site <i className="fas fa-external-link-alt"></i>
+                          Visit <i className="fas fa-external-link-alt"></i>
                         </a>
-                    </div>
-                  )}
+                      </div>
+                    )}
+                  </article>
+                ))}
               </div>
-          </div>
+            ) : (
+              <div className="work-grid">
+                {paginatedProjects.map((project, idx) => {
+                  const gradClass = GRADIENT_CLASSES[idx % GRADIENT_CLASSES.length];
+                  return (
+                    <article key={`${safePage}-${project.id}`} className="spot work">
+                      <div
+                        className={`shot ${!project.image ? gradClass : ''} ${project.image ? 'is-clickable' : ''}`}
+                        onClick={() => project.image && setPreviewProject(project)}
+                        title={project.image ? 'Click to preview screenshot' : undefined}
+                      >
+                        <div className="bar">
+                          <i></i>
+                          <i></i>
+                          <i></i>
+                        </div>
+                        {project.image ? (
+                          <img src={project.image} alt={project.title} loading="lazy" />
+                        ) : (
+                          <div className="art">
+                            <i className="fas fa-laptop-code"></i>
+                          </div>
+                        )}
+                        {project.image && (
+                          <span className="shot-hover-pill">Preview screenshot ↗</span>
+                        )}
+                      </div>
+
+                      <div className="work-info">
+                        <div className="work-info-top">
+                          <h3>{project.title}</h3>
+                          {project.duration && (
+                            <span className="project-duration-badge">{project.duration}</span>
+                          )}
+                        </div>
+                        <p>{project.description}</p>
+
+                        {project.responsibilities && project.responsibilities.length > 0 && (
+                          <ul className="work-resp">
+                            {project.responsibilities.slice(0, 3).map((item, rIdx) => (
+                              <li key={rIdx}>{item}</li>
+                            ))}
+                          </ul>
+                        )}
+
+                        <div className="work-footer">
+                          <div className="tags">
+                            {(project.tags || []).slice(0, 3).map((tag) => (
+                              <span key={tag}>{tag}</span>
+                            ))}
+                          </div>
+                          {project.url && (
+                            <a
+                              href={project.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="btn-visit"
+                            >
+                              Live <i className="fas fa-external-link-alt"></i>
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+
+            {totalPages > 1 && (
+              <nav className="projects-pagination" aria-label="Projects pagination">
+                <span className="pagination-summary">
+                  Showing {startIndex + 1}–{Math.min(startIndex + ITEMS_PER_PAGE, filteredProjects.length)} of {filteredProjects.length} projects
+                </span>
+                <div className="pagination-controls">
+                  <button
+                    type="button"
+                    className="pagination-btn"
+                    onClick={() => handlePageChange(safePage - 1)}
+                    disabled={safePage === 1}
+                    aria-label="Previous page"
+                  >
+                    <i className="fas fa-chevron-left"></i> Prev
+                  </button>
+
+                  {pageNumbers.map((item) =>
+                    typeof item === 'number' ? (
+                      <button
+                        key={item}
+                        type="button"
+                        className={`pagination-btn ${item === safePage ? 'active' : ''}`}
+                        onClick={() => handlePageChange(item)}
+                        aria-label={`Page ${item}`}
+                        aria-current={item === safePage ? 'page' : undefined}
+                      >
+                        {item}
+                      </button>
+                    ) : (
+                      <span key={item} className="pagination-ellipsis" aria-hidden="true">
+                        …
+                      </span>
+                    )
+                  )}
+
+                  <button
+                    type="button"
+                    className="pagination-btn"
+                    onClick={() => handlePageChange(safePage + 1)}
+                    disabled={safePage === totalPages}
+                    aria-label="Next page"
+                  >
+                    Next <i className="fas fa-chevron-right"></i>
+                  </button>
+                </div>
+              </nav>
+            )}
+          </>
+        ) : (
+          <p style={{ color: 'var(--muted)', textAlign: 'center', padding: '2.5rem 0' }}>
+            No matching featured projects found.
+          </p>
         )}
+      </div>
+
+      {previewProject && (
+        <div className="project-modal-backdrop" onClick={() => setPreviewProject(null)}>
+          <div className="project-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="project-modal-header">
+              <div>
+                <h4>{previewProject.title}</h4>
+                {previewProject.url && <p>{previewProject.url}</p>}
+              </div>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setPreviewProject(null)}
+                aria-label="Close preview"
+              >
+                <i className="fas fa-times"></i>
+              </button>
+            </div>
+            <div className="project-modal-body">
+              <img src={previewProject.image} alt={previewProject.title} />
+            </div>
+            {previewProject.url && (
+              <div className="project-modal-footer">
+                <a
+                  href={previewProject.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-primary btn-sm"
+                >
+                  Visit Live Site <i className="fas fa-external-link-alt"></i>
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

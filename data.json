@@ -219,18 +219,6 @@
       "image": "/images/projects/sikhville-org.png"
     },
     {
-      "id": 4,
-      "title": "Sofas and Sleep",
-      "tags": [
-        "Twitter Bootstrap",
-        "Responsive Design",
-        "Latest"
-      ],
-      "description": "Responsive e-commerce web interface built with Twitter Bootstrap, HTML5, CSS3, and jQuery.",
-      "url": "https://www.sofasandsleep.com",
-      "image": ""
-    },
-    {
       "id": 5,
       "title": "Select and Switch",
       "tags": [
@@ -725,11 +713,6 @@
   ],
   "projectLinks": {
     "bootstrap": [
-      {
-        "title": "sofasandsleep.com",
-        "url": "https://www.sofasandsleep.com",
-        "latest": true
-      },
       {
         "title": "akdoi.org",
         "url": "http://www.akdoi.org",
