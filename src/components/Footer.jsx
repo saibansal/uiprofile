@@ -10,6 +10,8 @@ export default function Footer({ settings, socials }) {
       behance: 'fab fa-behance'
   };
 
+  const currentYear = new Date().getFullYear();
+
   return (
     <footer>
         <div className="container footer-container">
@@ -17,7 +19,7 @@ export default function Footer({ settings, socials }) {
                 <div className="footer-logo" dangerouslySetInnerHTML={{__html: settings.logoName.replace('.', '<span>.</span>')}}></div>
                 <span className="footer-tagline">Senior UI &amp; UI/UX Developer · Mohali, Punjab</span>
             </div>
-            <p className="footer-copy">&copy; 2026 Vishal Bansal. Crafted with precision.</p>
+            <p className="footer-copy">&copy; {currentYear} Vishal Bansal</p>
             <div className="social-links">
                 {Object.entries(socials || {}).map(([key, url]) => {
                     if (url) {

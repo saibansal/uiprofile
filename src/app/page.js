@@ -32,7 +32,7 @@ export default function Home() {
       <Hero hero={data.hero} />
       <Expertise expertise={data.expertise} />
       <Experience experience={data.experience} hero={data.hero} />
-      <Work projects={data.projects} projectLinks={data.projectLinks} />
+      <Work projects={data.projects} />
       <Contact contact={data.contact} />
       <Footer settings={data.settings} socials={data.hero.socials} />
       <a
