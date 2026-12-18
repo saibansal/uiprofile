@@ -1,135 +1,83 @@
-export default function Experience({ experience, hero }) {
+export default function Experience({ experience = {} }) {
   const jobs = experience?.jobs || [];
   const education = experience?.education || [];
   const certifications = experience?.certifications || [];
   const volunteering = experience?.volunteering || [];
-  const declaration = experience?.declaration;
 
   return (
     <section id="experience">
-      <div className="container">
-        <div className="sec-head">
-          <span className="eyebrow reveal">04 — Career Journey</span>
-          <h2 className="sec-title reveal" style={{ '--d': '0.1s' }}>
-            Professional <span className="grad">experience</span>
+      <div className="wrap">
+        <div className="sec-head rv">
+          <h2>
+            Career <mark>journey</mark>
           </h2>
-          <p className="sec-sub reveal" style={{ '--d': '0.2s' }}>
-            10+ years of building responsive web applications and user-centered experiences.
-          </p>
+          <span className="mono">05 / Experience</span>
         </div>
 
-        {hero?.professionalSummary && (
-          <div className="spot objective-banner reveal">
-            <div className="objective-banner-head">
-              <h3>
-                <i className="fas fa-user-check grad"></i> Professional Summary
-              </h3>
-              <a
-                href={hero.resumeUrl || '/Vishal_Bansal_Resume.pdf'}
-                download="Vishal_Bansal_Resume.pdf"
-                className="btn btn-primary btn-sm magnet"
-              >
-                <i className="fas fa-file-pdf"></i> Download Resume
-              </a>
-            </div>
-            <p>{hero.professionalSummary}</p>
-          </div>
-        )}
-
-        <div className="experience-list">
+        <div className="exp-list">
           {jobs.map((job) => (
-            <div key={job.id} className="spot experience-item reveal">
-              <div className="experience-header">
+            <article key={job.id} className="box exp-card rv">
+              <div className="exp-top">
                 <h3>{job.title}</h3>
-                <span className="experience-date">{job.date}</span>
+                {job.date && <span className="exp-date">{job.date}</span>}
               </div>
-              <h4>{job.company}</h4>
+              <div className="exp-company">{job.company}</div>
               {job.bullets && job.bullets.length > 0 && (
-                <ul>
+                <ul className="exp-bullets">
                   {job.bullets.map((bullet, idx) => (
                     <li key={idx}>{bullet}</li>
                   ))}
                 </ul>
               )}
-            </div>
+            </article>
           ))}
         </div>
 
-        <div className="sec-head" style={{ marginBottom: '36px' }}>
-          <h2 className="sec-title reveal" style={{ fontSize: 'clamp(28px, 4vw, 44px)' }}>
-            Education &amp; <span className="grad">activities</span>
-          </h2>
-        </div>
-
         <div className="edu-grid">
-          <div className="spot edu-card reveal">
-            <div className="ico">
-              <i className="fas fa-graduation-cap"></i>
-            </div>
-            <h3>Education</h3>
-            <div>
+          <div className="box edu-box rv">
+            <h3>Education &amp; Certifications</h3>
+            <div className="edu-list">
               {education.map((edu) => (
-                <div key={edu.id} className="edu-item">
-                  <div className="edu-item-header">
-                    <p className="edu-title">{edu.title}</p>
-                    {edu.year && <span className="edu-badge">{edu.year}</span>}
+                <div key={edu.id} className="edu-row">
+                  <div>
+                    <strong>{edu.title}</strong>
+                    <div style={{ fontSize: '0.9rem', opacity: 0.8 }}>{edu.school}</div>
                   </div>
-                  <p className="edu-school">{edu.school}</p>
+                  {edu.year && <span className="exp-date">{edu.year}</span>}
+                </div>
+              ))}
+              {certifications.map((cert) => (
+                <div key={`cert-${cert.id}`} className="edu-row">
+                  <div>
+                    <strong>{cert.title}</strong>
+                  </div>
+                  <span className="exp-date">Certified</span>
                 </div>
               ))}
             </div>
-
-            {certifications.length > 0 && (
-              <>
-                <h3 style={{ marginTop: '24px' }}>Certifications</h3>
-                <ul className="service-list">
-                  {certifications.map((cert) => (
-                    <li key={cert.id}>
-                      <i className="fas fa-certificate"></i>
-                      <span>{cert.title}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
           </div>
 
-          <div className="spot edu-card reveal" style={{ '--d': '0.1s' }}>
-            <div className="ico">
-              <i className="fas fa-hands-helping"></i>
+          <div className="box edu-box rv">
+            <h3>Community &amp; Volunteering</h3>
+            <div className="edu-list">
+              {volunteering.map((vol) => (
+                <div key={vol.id} className="edu-row" style={{ alignItems: 'flex-start', flexDirection: 'column' }}>
+                  <div>
+                    <strong>{vol.title}</strong>
+                    <div style={{ fontSize: '0.9rem', opacity: 0.8 }}>{vol.organization}</div>
+                  </div>
+                  {vol.bullets && vol.bullets.length > 0 && (
+                    <ul className="exp-bullets" style={{ marginTop: '6px' }}>
+                      {vol.bullets.map((b, idx) => (
+                        <li key={idx}>{b}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
             </div>
-            <h3>Additional Activities</h3>
-            {volunteering.map((vol) => (
-              <div key={vol.id}>
-                <p style={{ fontWeight: 700, color: 'var(--text)', margin: 0 }}>{vol.title}</p>
-                <p style={{ color: 'var(--muted)', margin: '4px 0 0', fontSize: '14px' }}>
-                  {vol.organization}
-                </p>
-                {vol.bullets && vol.bullets.length > 0 && (
-                  <ul className="service-list" style={{ marginTop: '18px' }}>
-                    {vol.bullets.map((b, idx) => (
-                      <li key={idx}>
-                        <i className="fas fa-heart"></i>
-                        <span>{b}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ))}
           </div>
         </div>
-
-        {declaration && (
-          <div className="spot personal-card reveal">
-            <div className="declaration-box">
-              <span>
-                <strong>Declaration:</strong> {declaration}
-              </span>
-              <span className="declaration-sign">— Vishal Bansal</span>
-            </div>
-          </div>
-        )}
       </div>
     </section>
   );

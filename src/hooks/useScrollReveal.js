@@ -9,42 +9,71 @@ export function useScrollReveal(trigger) {
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const animateElements = document.querySelectorAll('.reveal');
+    // Stagger reveal delays on grid items
+    document.querySelectorAll('.bento .rv, .svc .rv, .proc .rv').forEach((el, i) => {
+      el.style.transitionDelay = `${(i % 7) * 80}ms`;
+    });
 
+    const animateElements = document.querySelectorAll('.rv');
+    const cleanups = [];
+
+    const runCounter = (container) => {
+      container.querySelectorAll('[data-count]').forEach((c) => {
+        if (c.dataset.counted === '1') return;
+        c.dataset.counted = '1';
+        const to = Number(c.dataset.count || 0);
+        const suf = c.dataset.suf || '';
+
+        if (prefersReducedMotion || to <= 0) {
+          c.textContent = `${to}${suf}`;
+          return;
+        }
+
+        let n = 0;
+        const stepMs = Math.max(40, Math.round(900 / to));
+        const t = window.setInterval(() => {
+          n += 1;
+          c.textContent = `${n}${n >= to ? suf : ''}`;
+          if (n >= to) {
+            window.clearInterval(t);
+          }
+        }, stepMs);
+        cleanups.push(() => window.clearInterval(t));
+      });
+    };
+
+    let observer = null;
     if (prefersReducedMotion) {
       animateElements.forEach((el) => {
         el.classList.add('in');
-        el.classList.add('active');
+        runCounter(el);
       });
     } else {
-      const observer = new IntersectionObserver(
+      observer = new IntersectionObserver(
         (entries, obs) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('in');
-              entry.target.classList.add('active');
-              obs.unobserve(entry.target);
-            }
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('in');
+            runCounter(entry.target);
+            obs.unobserve(entry.target);
           });
         },
-        { threshold: 0.1 }
+        { threshold: 0.12 }
       );
 
       animateElements.forEach((el) => {
         const rect = el.getBoundingClientRect();
         if (rect.top < window.innerHeight * 0.94) {
           el.classList.add('in');
-          el.classList.add('active');
+          runCounter(el);
         } else {
           observer.observe(el);
         }
       });
-
-      var cleanupObserver = () => observer.disconnect();
     }
 
     // Scroll progress bar
-    const progressEl = document.getElementById('progress');
+    const progressEl = document.getElementById('scroll-progress');
     const onScroll = () => {
       if (!progressEl) return;
       const h = document.documentElement;
@@ -54,43 +83,30 @@ export function useScrollReveal(trigger) {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
 
-    // Delegated spotlight glow on .spot cards
-    const onPointerMove = (e) => {
-      const card = e.target.closest?.('.spot');
-      if (card) {
-        const r = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        card.style.setProperty('--my', `${e.clientY - r.top}px`);
-      }
-    };
-    document.addEventListener('pointermove', onPointerMove, { passive: true });
-
-    // Magnetic buttons (hover devices only)
-    const cleanups = [];
+    // Subtle 3D tilt on bento boxes (desktop)
     if (!prefersReducedMotion && window.matchMedia('(hover: hover)').matches) {
-      document.querySelectorAll('.magnet').forEach((btn) => {
-        const handleMove = (e) => {
-          const r = btn.getBoundingClientRect();
-          const tx = (e.clientX - r.left - r.width / 2) * 0.22;
-          const ty = (e.clientY - r.top - r.height / 2) * 0.3;
-          btn.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)`;
+      document.querySelectorAll('.bento .box').forEach((box) => {
+        const onMove = (e) => {
+          const r = box.getBoundingClientRect();
+          const rx = ((e.clientY - r.top) / r.height - 0.5) * -4;
+          const ry = ((e.clientX - r.left) / r.width - 0.5) * 5;
+          box.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
         };
-        const handleLeave = () => {
-          btn.style.transform = '';
+        const onLeave = () => {
+          box.style.transform = '';
         };
-        btn.addEventListener('pointermove', handleMove);
-        btn.addEventListener('pointerleave', handleLeave);
+        box.addEventListener('mousemove', onMove);
+        box.addEventListener('mouseleave', onLeave);
         cleanups.push(() => {
-          btn.removeEventListener('pointermove', handleMove);
-          btn.removeEventListener('pointerleave', handleLeave);
+          box.removeEventListener('mousemove', onMove);
+          box.removeEventListener('mouseleave', onLeave);
         });
       });
     }
 
     return () => {
-      if (cleanupObserver) cleanupObserver();
+      if (observer) observer.disconnect();
       window.removeEventListener('scroll', onScroll);
-      document.removeEventListener('pointermove', onPointerMove);
       cleanups.forEach((fn) => fn());
     };
   }, [trigger]);

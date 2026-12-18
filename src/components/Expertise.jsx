@@ -1,88 +1,69 @@
-export default function Expertise({ expertise = [] }) {
-  const mainCards = expertise.slice(0, 3);
-  const slotClasses = ['b1', 'b2', 'b3'];
+const SERVICES = [
+  {
+    slot: 's1',
+    icon: '💻',
+    title: 'Front-End Development',
+    description:
+      'Pixel-perfect, semantic and fast interfaces with React, Angular and modern CSS.',
+  },
+  {
+    slot: 's2',
+    icon: '🎨',
+    title: 'UI/UX Design',
+    description:
+      'Flows, wireframes and high-fidelity UI balancing business goals with user needs.',
+  },
+  {
+    slot: 's3',
+    icon: '📱',
+    title: 'Mobile Apps',
+    description: 'Cross-platform Ionic apps from one codebase.',
+  },
+  {
+    slot: 's4',
+    icon: '🌐',
+    title: 'WordPress',
+    description: 'Custom themes & plugins that are easy to manage.',
+  },
+  {
+    slot: 's5',
+    icon: '🧩',
+    title: 'Design Systems',
+    description: 'Reusable components that keep products consistent.',
+  },
+  {
+    slot: 's6',
+    icon: '⚡',
+    title: 'Responsive, accessible & fast',
+    description:
+      'Every build adapts to every screen and follows accessibility best practices.',
+    inlineHeading: true,
+  },
+];
 
+export default function Expertise() {
   return (
-    <section id="expertise">
-      <div className="container">
-        <div className="sec-head">
-          <span className="eyebrow reveal">01 — Capabilities</span>
-          <h2 className="sec-title reveal" style={{ '--d': '0.1s' }}>
-            Everything you need to <span className="grad">design &amp; ship</span>
+    <section id="services">
+      <div className="wrap">
+        <div className="sec-head rv">
+          <h2>
+            What I <mark>do best</mark>
           </h2>
-          <p className="sec-sub reveal" style={{ '--d': '0.2s' }}>
-            A modern multidisciplinary stack spanning UI/UX design, front-end engineering, and WordPress solutions.
-          </p>
+          <span className="mono">02 / Services</span>
         </div>
 
-        <div className="bento">
-          {mainCards.map((exp, idx) => (
-            <div
-              key={exp.id}
-              className={`spot ${slotClasses[idx] || 'b2'} reveal`}
-              style={idx > 0 ? { '--d': `${idx * 0.1}s` } : undefined}
-            >
+        <div className="svc">
+          {SERVICES.map((svc) => (
+            <div key={svc.slot} className={`box ${svc.slot} rv`}>
+              <em aria-hidden="true">{svc.icon}</em>
               <div>
-                <div className="ico">
-                  <i className={exp.icon}></i>
-                </div>
-                <h3>{exp.title}</h3>
-                <p>{exp.description}</p>
-                <div className="tags">
-                  {(exp.skills || []).map((skill) => (
-                    <span key={skill}>{skill}</span>
-                  ))}
-                </div>
+                <h3 style={svc.inlineHeading ? { margin: '0 0 4px' } : undefined}>
+                  {svc.title}
+                </h3>
+                <p>{svc.description}</p>
               </div>
-
-              {idx === 0 ? (
-                <div className="big-demo" aria-hidden="true">
-                  <div className="bars">
-                    <i></i>
-                    <i></i>
-                    <i></i>
-                    <i></i>
-                    <i></i>
-                    <i></i>
-                  </div>
-                </div>
-              ) : (
-                <span className="num">
-                  {(exp.skills || []).slice(0, 3).join(' · ')}
-                </span>
-              )}
             </div>
           ))}
-
-          <div className="spot b4 reveal">
-            <div>
-              <div className="ico">
-                <i className="fas fa-shopping-bag"></i>
-              </div>
-              <h3>E-Commerce</h3>
-              <p>High-converting WooCommerce &amp; custom storefronts.</p>
-            </div>
-          </div>
-
-          <div className="spot b5 reveal" style={{ '--d': '0.1s' }}>
-            <div>
-              <div className="ico">
-                <i className="fas fa-mobile-alt"></i>
-              </div>
-              <h3>Responsive UI</h3>
-              <p>Pixel-accurate layouts across desktop, tablet, and mobile.</p>
-            </div>
-          </div>
-
-          <div className="spot b6 reveal" style={{ '--d': '0.2s' }}>
-            <div>
-              <div className="ico">
-                <i className="fas fa-bolt"></i>
-              </div>
-              <h3>Speed &amp; SEO</h3>
-              <p>Clean semantic markup, fast loads, and cross-browser QA.</p>
-            </div>
-          </div>
         </div>
       </div>
     </section>

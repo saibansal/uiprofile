@@ -1,27 +1,47 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useScrollReveal } from '../hooks/useScrollReveal';
-import Navbar from '../components/Navbar';
-import Hero from '../components/Hero';
-import Marquee from '../components/Marquee';
-import Expertise from '../components/Expertise';
-import Work from '../components/Work';
-import StatsProcess from '../components/StatsProcess';
-import Experience from '../components/Experience';
-import Contact from '../components/Contact';
-import Footer from '../components/Footer';
-import Background from '../components/Background';
+import mondayTemplate from '../templates/mondayTemplate';
+import tuesdayTemplate from '../templates/tuesdayTemplate';
+import WednesdayTemplate from '../templates/WednesdayTemplate';
+import ThursdayTemplate from '../templates/ThursdayTemplate';
+import FridayTemplate from '../templates/FridayTemplate';
+import SaturdayTemplate from '../templates/SaturdayTemplate';
+import SundayTemplate from '../templates/SundayTemplate';
+import { resolveActiveTemplate } from '../templates/registry';
+
+const TEMPLATES = {
+  mondayTemplate,
+  tuesdayTemplate,
+  WednesdayTemplate,
+  ThursdayTemplate,
+  FridayTemplate,
+  SaturdayTemplate,
+  SundayTemplate,
+};
 
 export default function Home() {
   const [data, setData] = useState(null);
-
-  useScrollReveal(data);
+  const [templateName, setTemplateName] = useState(() =>
+    resolveActiveTemplate({ date: new Date() })
+  );
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const queryParam = params.get('template') || params.get('day');
+
     fetch('/api/portfolio')
       .then((res) => res.json())
-      .then((d) => setData(d));
+      .then((d) => {
+        setData(d);
+        setTemplateName(
+          resolveActiveTemplate({
+            queryParam,
+            settingsTemplate: d?.settings?.activeTemplate,
+            date: new Date(),
+          })
+        );
+      });
   }, []);
 
   if (!data) {
@@ -32,8 +52,8 @@ export default function Home() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          fontFamily: 'var(--font-mono)',
-          color: 'var(--muted)',
+          fontFamily: "'Space Mono', monospace",
+          fontWeight: 700,
         }}
       >
         Loading Portfolio...
@@ -41,37 +61,6 @@ export default function Home() {
     );
   }
 
-  return (
-    <>
-      <Background />
-      <Navbar settings={data.settings} resumeUrl={data.hero.resumeUrl} />
-      <main id="home">
-        <Hero hero={data.hero} projectCount={(data.projects || []).length} />
-        <Marquee />
-        <Expertise expertise={data.expertise} />
-        <Work projects={data.projects} />
-        <StatsProcess
-          projectCount={(data.projects || []).length}
-          yearsExperience={data.hero?.yearsExperience}
-        />
-        <Experience experience={data.experience} hero={data.hero} />
-        <Contact contact={data.contact} />
-      </main>
-      <Footer settings={data.settings} socials={data.hero.socials} />
-      <a
-        href={
-          data.contact?.whatsappUrl ||
-          data.hero?.socials?.whatsapp ||
-          'https://wa.me/917009348182'
-        }
-        target="_blank"
-        rel="noreferrer"
-        className="whatsapp-float"
-        aria-label="Chat on WhatsApp"
-        title="Chat on WhatsApp: 7009348182"
-      >
-        <i className="fab fa-whatsapp"></i>
-      </a>
-    </>
-  );
+  const ActiveTemplate = TEMPLATES[templateName] || FridayTemplate;
+  return <ActiveTemplate data={data} />;
 }

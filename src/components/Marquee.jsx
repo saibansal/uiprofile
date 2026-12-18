@@ -1,22 +1,16 @@
 const STACK_ITEMS = [
-  'ReactJS',
-  'Next.js',
-  'AngularJS',
-  'Ionic 4',
+  'UI Design',
+  'Front-End',
+  'React',
+  'Angular',
+  'Ionic',
   'WordPress',
-  'HTML5 & CSS3',
-  'JavaScript',
-  'Figma',
-  'Adobe XD',
-  'UI/UX Design',
-  'E-Commerce',
-  'Responsive UI',
 ];
 
 export default function Marquee() {
   return (
-    <div className="marquee" aria-hidden="true">
-      <div className="track">
+    <div className="ribbon" aria-hidden="true">
+      <div className="tr">
         {STACK_ITEMS.map((item) => (
           <span key={`a-${item}`}>{item}</span>
         ))}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { TEMPLATE_META } from '../../templates/registry';
 
 export default function AdminPanel() {
   const [data, setData] = useState(null);
@@ -185,6 +186,34 @@ export default function AdminPanel() {
           <div style={sectionStyle}>
             <h2>Settings & Brand</h2>
             <input style={inputStyle} value={data.settings.logoName} onChange={e => updateField(['settings', 'logoName'], e.target.value)} placeholder="Logo Text" />
+            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '6px', fontSize: '14px' }}>
+              Active Template Schedule
+            </label>
+            <select
+              style={inputStyle}
+              value={data.settings.activeTemplate || 'auto'}
+              onChange={e => updateField(['settings', 'activeTemplate'], e.target.value)}
+            >
+              <option value="auto">Auto — Activate by Day of Week (Mon–Sun)</option>
+              {TEMPLATE_META.map((tpl) => (
+                <option key={tpl.name} value={tpl.name}>
+                  {tpl.day}: {tpl.name} ({tpl.label})
+                </option>
+              ))}
+            </select>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '4px' }}>
+              {TEMPLATE_META.map((tpl) => (
+                <a
+                  key={tpl.name}
+                  href={`/?template=${tpl.name}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ fontSize: '12px', padding: '5px 10px', background: '#fff', border: '1px solid #ccc', borderRadius: '4px', color: '#007bff', textDecoration: 'none' }}
+                >
+                  Preview {tpl.day} ({tpl.name}) ↗
+                </a>
+              ))}
+            </div>
           </div>
           <div style={sectionStyle}>
             <h2>Contact Details</h2>
